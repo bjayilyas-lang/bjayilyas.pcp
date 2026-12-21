@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Projets — Ilyas Bjay</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* =========================================================
+   PALETTE
+========================================================= */
+
+:root{
+    --cream:#fff4df;
+    --cream-2:#ffe8c7;
+    --orange:#ff4b2b;
+    --orange-dark:#e83b20;
+    --coral:#ff725c;
+    --pink:#ff82aa;
+    --pink-light:#ffc0d0;
+    --yellow:#ffd56a;
+    --brown:#2e211d;
+    --muted:#745f56;
+    --white:#fffaf1;
+    --green:#58b89c;
+    --purple:#9c7cff;
+
+    --shadow:0 18px 50px rgba(93,45,27,.12);
+    --radius:30px;
+}
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:"DM Sans",sans-serif;
+    background:var(--cream);
+    color:var(--brown);
+    overflow-x:hidden;
+}
+
+body.dark{
+    --cream:#211917;
+    --cream-2:#332421;
+    --white:#2a211e;
+    --brown:#fff4df;
+    --muted:#d7bfb5;
+    --shadow:0 18px 50px rgba(0,0,0,.25);
+}
+
+a{
+    color:inherit;
+    text-decoration:none;
+}
+
+button{
+    font-family:inherit;
+    border:0;
+    cursor:pointer;
+}
+
+/* =========================================================
+   CURSEUR
+========================================================= */
+
+.cursor{
+    width:18px;
+    height:18px;
+    border:2px solid var(--orange);
+    border-radius:50%;
+    position:fixed;
+    pointer-events:none;
+    z-index:9999;
+    transform:translate(-50%,-50%);
+    transition:
+        width .2s,
+        height .2s,
+        background .2s;
+}
+
+.cursor.active{
+    width:45px;
+    height:45px;
+    background:rgba(255,75,43,.12);
+}
+
+/* =========================================================
+   DECORATIONS
+========================================================= */
+
+.shape{
+    position:absolute;
+    pointer-events:none;
+    z-index:0;
+}
+
+.blob{
+    width:480px;
+    height:480px;
+    background:var(--pink);
+    border-radius:55% 45% 60% 40%;
+    opacity:.85;
+    animation:blobMove 8s ease-in-out infinite;
+}
+
+.blob.orange{
+    background:var(--orange);
+    width:300px;
+    height:300px;
+}
+
+.star{
+    font-size:55px;
+    color:var(--orange);
+    animation:spin 10s linear infinite;
+}
+
+@keyframes blobMove{
+    0%,100%{transform:rotate(0deg) scale(1)}
+    50%{transform:rotate(8deg) scale(1.05)}
+}
+
+@keyframes spin{
+    from{transform:rotate(0)}
+    to{transform:rotate(360deg)}
+}
+
+/* =========================================================
+   NAVBAR
+========================================================= */
+
+nav{
+    position:fixed;
+    top:18px;
+    left:50%;
+    transform:translateX(-50%);
+    width:min(1180px,92%);
+    padding:15px 22px;
+    background:rgba(255,250,241,.88);
+    backdrop-filter:blur(18px);
+    border:1px solid rgba(255,75,43,.1);
+    border-radius:50px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    z-index:1000;
+    box-shadow:0 10px 35px rgba(70,30,15,.08);
+}
+
+body.dark nav{
+    background:rgba(42,33,30,.9);
+}
+
+.logo{
+    font-family:"Space Grotesk",sans-serif;
+    font-weight:700;
+    line-height:.85;
+    color:var(--orange);
+    font-size:21px;
+    letter-spacing:-1px;
+}
+
+.logo span{
+    color:var(--brown);
+}
+
+.nav-links{
+    display:flex;
+    gap:28px;
+    list-style:none;
+}
+
+.nav-links a{
+    font-size:13px;
+    font-weight:600;
+    transition:.25s;
+}
+
+.nav-links a:hover{
+    color:var(--orange);
+}
+
+.nav-actions{
+    display:flex;
+    align-items:center;
+    gap:9px;
+}
+
+.circle-btn{
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    background:var(--cream-2);
+    color:var(--brown);
+    display:grid;
+    place-items:center;
+    font-size:17px;
+    transition:.25s;
+}
+
+.circle-btn:hover{
+    transform:rotate(12deg) scale(1.08);
+    background:var(--pink-light);
+}
+
+.menu-btn{
+    display:none;
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.hero{
+    min-height:850px;
+    padding:150px max(5%,calc((100vw - 1180px)/2)) 80px;
+    position:relative;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    align-items:center;
+    gap:50px;
+    overflow:hidden;
+}
+
+.hero-content{
+    position:relative;
+    z-index:2;
+}
+
+.eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+    color:var(--orange);
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    margin-bottom:25px;
+}
+
+.eyebrow::before{
+    content:"✦";
+    font-size:22px;
+}
+
+.hero h1{
+    font-family:"Space Grotesk",sans-serif;
+    font-size:clamp(60px,7vw,105px);
+    line-height:.83;
+    letter-spacing:-6px;
+    text-transform:uppercase;
+}
+
+.hero h1 .orange{
+    color:var(--orange);
+}
+
+.hero h1 .pink{
+    color:var(--pink);
+    font-style:italic;
+}
+
+.hero-description{
+    max-width:480px;
+    margin:30px 0;
+    color:var(--muted);
+    font-size:16px;
+    line-height:1.7;
+}
+
+.hero-buttons{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.btn{
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    padding:15px 23px;
+    border-radius:50px;
+    font-weight:700;
+    transition:.3s;
+}
+
+.btn-primary{
+    background:var(--orange);
+    color:white;
+    box-shadow:0 12px 25px rgba(255,75,43,.22);
+}
+
+.btn-primary:hover{
+    transform:translateY(-4px);
+    box-shadow:0 17px 35px rgba(255,75,43,.3);
+}
+
+.btn-secondary{
+    border:2px solid var(--brown);
+}
+
+.btn-secondary:hover{
+    background:var(--brown);
+    color:var(--cream);
+}
+
+.hero-visual{
+    height:550px;
+    position:relative;
+    z-index:2;
+}
+
+.profile-card{
+    position:absolute;
+    inset:30px 20px 30px 30px;
+    background:var(--pink);
+    border-radius:45% 45% 40% 40%;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+}
+
+.profile-card::before{
+    content:"";
+    position:absolute;
+    width:90%;
+    height:90%;
+    background:var(--orange);
+    border-radius:50%;
+    top:-25%;
+    left:-30%;
+    opacity:.8;
+}
+
+.profile-placeholder{
+    width:72%;
+    height:85%;
+    background:linear-gradient(145deg,#ffd8c5,#ff9c82);
+    border-radius:48% 48% 0 0;
+    position:relative;
+    z-index:2;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:120px;
+}
+
+.profile-placeholder::after{
+    content:"NETWORK";
+    position:absolute;
+    bottom:35px;
+    font-family:"Space Grotesk";
+    font-size:24px;
+    font-weight:700;
+    color:var(--orange);
+}
+
+.floating-card{
+    position:absolute;
+    z-index:5;
+    background:var(--white);
+    border-radius:22px;
+    padding:18px;
+    box-shadow:var(--shadow);
+    animation:float 4s ease-in-out infinite;
+}
+
+.status-card{
+    top:35px;
+    right:-5px;
+}
+
+.status-dot{
+    display:inline-block;
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:#39c98a;
+    margin-right:7px;
+    box-shadow:0 0 12px #39c98a;
+}
+
+.status-title{
+    font-size:11px;
+    font-weight:700;
+    color:var(--green);
+}
+
+.status-value{
+    font-size:22px;
+    font-weight:700;
+    margin-top:6px;
+}
+
+.terminal-card{
+    bottom:45px;
+    left:-35px;
+    width:240px;
+}
+
+.terminal-card code{
+    font-family:monospace;
+    font-size:12px;
+    color:var(--orange);
+    line-height:1.7;
+}
+
+@keyframes float{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-13px)}
+}
+
+/* =========================================================
+   TICKER
+========================================================= */
+
+.ticker{
+    overflow:hidden;
+    background:var(--orange);
+    color:white;
+    padding:17px 0;
+    transform:rotate(-1deg) scale(1.03);
+}
+
+.ticker-track{
+    display:flex;
+    width:max-content;
+    animation:ticker 22s linear infinite;
+}
+
+.ticker span{
+    font-family:"Space Grotesk";
+    font-size:20px;
+    font-weight:700;
+    padding:0 25px;
+    white-space:nowrap;
+}
+
+@keyframes ticker{
+    to{transform:translateX(-50%)}
+}
+
+/* =========================================================
+   SECTIONS
+========================================================= */
+
+section{
+    padding:110px max(5%,calc((100vw - 1180px)/2));
+    position:relative;
+}
+
+.section-title{
+    font-family:"Space Grotesk";
+    font-size:clamp(42px,6vw,75px);
+    line-height:.9;
+    text-transform:uppercase;
+    letter-spacing:-4px;
+    margin-bottom:45px;
+}
+
+.section-title span{
+    color:var(--orange);
+}
+
+.section-intro{
+    max-width:600px;
+    color:var(--muted);
+    line-height:1.7;
+    margin-bottom:45px;
+}
+
+/* =========================================================
+   NETWORK DASHBOARD
+========================================================= */
+
+.network-section{
+    background:var(--cream-2);
+}
+
+.network-grid{
+    display:grid;
+    grid-template-columns:1.5fr 1fr;
+    gap:25px;
+}
+
+.network-map{
+    min-height:500px;
+    background:var(--white);
+    border-radius:var(--radius);
+    padding:30px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+}
+
+.network-map h3{
+    font-family:"Space Grotesk";
+    font-size:22px;
+    margin-bottom:25px;
+}
+
+.network-lines{
+    position:absolute;
+    inset:80px 20px 20px;
+}
+
+.network-line{
+    position:absolute;
+    height:3px;
+    background:linear-gradient(90deg,var(--pink),var(--orange));
+    transform-origin:left;
+    animation:linePulse 2s infinite;
+}
+
+.line1{width:250px;top:160px;left:110px;transform:rotate(-30deg)}
+.line2{width:220px;top:160px;left:110px;transform:rotate(30deg)}
+.line3{width:180px;top:160px;left:110px}
+.line4{width:180px;top:160px;left:110px;transform:rotate(75deg)}
+
+@keyframes linePulse{
+    0%,100%{opacity:.4}
+    50%{opacity:1}
+}
+
+.device{
+    width:82px;
+    height:82px;
+    border-radius:24px;
+    background:var(--cream-2);
+    position:absolute;
+    display:grid;
+    place-items:center;
+    font-size:30px;
+    border:2px solid var(--pink-light);
+    z-index:3;
+    transition:.3s;
+}
+
+.device:hover{
+    transform:scale(1.12) rotate(-5deg);
+    background:var(--pink-light);
+}
+
+.device small{
+    position:absolute;
+    bottom:-24px;
+    font-size:10px;
+    font-weight:700;
+    white-space:nowrap;
+}
+
+.router{left:70px;top:120px}
+.server{right:75px;top:75px}
+.pc{right:65px;bottom:80px}
+.firewall{left:55px;bottom:70px}
+
+.packets{
+    position:absolute;
+    width:11px;
+    height:11px;
+    border-radius:50%;
+    background:var(--orange);
+    z-index:4;
+    animation:packet 3s linear infinite;
+}
+
+@keyframes packet{
+    0%{left:110px;top:160px}
+    100%{left:390px;top:90px}
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.stat{
+    background:var(--white);
+    border-radius:var(--radius);
+    padding:28px;
+    box-shadow:var(--shadow);
+    min-height:150px;
+    transition:.3s;
+}
+
+.stat:hover{
+    transform:translateY(-8px) rotate(1deg);
+}
+
+.stat-icon{
+    font-size:25px;
+    margin-bottom:15px;
+}
+
+.stat-number{
+    font-family:"Space Grotesk";
+    font-size:38px;
+    font-weight:700;
+    color:var(--orange);
+}
+
+.stat-label{
+    color:var(--muted);
+    font-size:13px;
+}
+
+/* =========================================================
+   ABOUT
+========================================================= */
+
+.about-grid{
+    display:grid;
+    grid-template-columns:1fr 1.5fr;
+    gap:60px;
+    align-items:center;
+}
+
+.about-card{
+    background:var(--orange);
+    color:white;
+    border-radius:40px;
+    padding:50px;
+    min-height:430px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    transform:rotate(-2deg);
+    box-shadow:var(--shadow);
+}
+
+.about-card h3{
+    font-family:"Space Grotesk";
+    font-size:48px;
+    line-height:.9;
+}
+
+.about-card .big-symbol{
+    font-size:120px;
+    line-height:.8;
+}
+
+.about-text h2{
+    font-family:"Space Grotesk";
+    font-size:40px;
+    margin-bottom:20px;
+}
+
+.about-text p{
+    color:var(--muted);
+    line-height:1.8;
+    margin-bottom:20px;
+}
+
+.tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.tag{
+    padding:10px 15px;
+    border-radius:30px;
+    background:var(--pink-light);
+    font-size:12px;
+    font-weight:700;
+}
+
+/* =========================================================
+   SKILLS
+========================================================= */
+
+.skills-section{
+    background:var(--cream-2);
+}
+
+.skills-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:25px;
+}
+
+.skill{
+    background:var(--white);
+    padding:25px;
+    border-radius:25px;
+    box-shadow:var(--shadow);
+}
+
+.skill-head{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:13px;
+    font-weight:700;
+}
+
+.skill-percent{
+    color:var(--orange);
+}
+
+.progress{
+    height:13px;
+    background:var(--cream-2);
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.progress-bar{
+    height:100%;
+    width:0;
+    border-radius:20px;
+    background:linear-gradient(90deg,var(--orange),var(--pink));
+    transition:width 1.5s cubic-bezier(.2,.8,.2,1);
+}
+
+.skill:hover .progress-bar{
+    filter:saturate(1.3);
+}
+
+/* =========================================================
+   EXPERIENCE
+========================================================= */
+
+.timeline{
+    position:relative;
+    max-width:900px;
+    margin:auto;
+}
+
+.timeline::before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:0;
+    bottom:0;
+    width:3px;
+    background:linear-gradient(var(--orange),var(--pink));
+    transform:translateX(-50%);
+}
+
+.timeline-item{
+    width:50%;
+    padding:20px 45px;
+    position:relative;
+}
+
+.timeline-item:nth-child(odd){
+    margin-right:auto;
+    text-align:right;
+}
+
+.timeline-item:nth-child(even){
+    margin-left:auto;
+}
+
+.timeline-dot{
+    width:18px;
+    height:18px;
+    background:var(--orange);
+    border:5px solid var(--cream);
+    border-radius:50%;
+    position:absolute;
+    top:35px;
+    right:-9px;
+    z-index:2;
+}
+
+.timeline-item:nth-child(even) .timeline-dot{
+    left:-9px;
+}
+
+.timeline-card{
+    background:var(--white);
+    border-radius:25px;
+    padding:28px;
+    box-shadow:var(--shadow);
+    transition:.3s;
+}
+
+.timeline-card:hover{
+    transform:translateY(-7px);
+}
+
+.timeline-card .date{
+    color:var(--orange);
+    font-weight:700;
+    font-size:12px;
+}
+
+.timeline-card h3{
+    font-family:"Space Grotesk";
+    margin:8px 0;
+}
+
+.timeline-card p{
+    color:var(--muted);
+    line-height:1.6;
+    font-size:14px;
+}
+
+/* =========================================================
+   PROJECTS
+========================================================= */
+
+.projects-section{
+    background:var(--orange);
+    color:white;
+}
+
+.projects-section .section-title span{
+    color:var(--yellow);
+}
+
+.projects-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+.project{
+    min-height:360px;
+    background:var(--white);
+    color:var(--brown);
+    border-radius:30px;
+    overflow:hidden;
+    position:relative;
+    transition:.4s;
+    cursor:pointer;
+}
+
+.project:hover{
+    transform:translateY(-12px) rotate(1deg);
+}
+
+.project-visual{
+    height:200px;
+    display:grid;
+    place-items:center;
+    font-size:70px;
+    background:linear-gradient(135deg,var(--pink-light),var(--cream-2));
+}
+
+.project:nth-child(2) .project-visual{
+    background:linear-gradient(135deg,#ffc5a4,#ff755c);
+}
+
+.project:nth-child(3) .project-visual{
+    background:linear-gradient(135deg,#d9c7ff,#9c7cff);
+}
+
+.project-content{
+    padding:22px;
+}
+
+.project-content small{
+    color:var(--orange);
+    font-weight:700;
+}
+
+.project-content h3{
+    font-family:"Space Grotesk";
+    font-size:24px;
+    margin:5px 0 8px;
+}
+
+.project-content p{
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.5;
+}
+
+.project-arrow{
+    position:absolute;
+    right:18px;
+    bottom:18px;
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    background:var(--orange);
+    color:white;
+    display:grid;
+    place-items:center;
+}
+
+/* =========================================================
+   TERMINAL
+========================================================= */
+
+.terminal-section{
+    background:#211917;
+    color:#fff4df;
+}
+
+.terminal{
+    max-width:950px;
+    margin:auto;
+    background:#151110;
+    border-radius:25px;
+    overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.25);
+    border:1px solid #493833;
+}
+
+.terminal-header{
+    padding:15px 20px;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    border-bottom:1px solid #493833;
+}
+
+.terminal-header i{
+    width:11px;
+    height:11px;
+    border-radius:50%;
+    background:var(--pink);
+}
+
+.terminal-header i:nth-child(2){background:var(--yellow)}
+.terminal-header i:nth-child(3){background:var(--green)}
+
+.terminal-body{
+    padding:25px;
+    min-height:320px;
+    font-family:monospace;
+    font-size:14px;
+    line-height:1.8;
+}
+
+.terminal-output{
+    color:#d9cbc3;
+}
+
+.terminal-input{
+    display:flex;
+    gap:8px;
+}
+
+.terminal-input span{
+    color:#ff725c;
+}
+
+.terminal-input input{
+    flex:1;
+    background:none;
+    border:0;
+    outline:none;
+    color:#fff4df;
+    font:inherit;
+}
+
+/* =========================================================
+   CONTACT
+========================================================= */
+
+.contact{
+    background:var(--cream-2);
+}
+
+.contact-box{
+    background:var(--pink);
+    border-radius:45px;
+    padding:70px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:60px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+}
+
+.contact-box::after{
+    content:"✦";
+    position:absolute;
+    right:30px;
+    bottom:-30px;
+    font-size:180px;
+    color:rgba(255,255,255,.25);
+}
+
+.contact-box h2{
+    font-family:"Space Grotesk";
+    font-size:clamp(45px,6vw,75px);
+    line-height:.85;
+    text-transform:uppercase;
+}
+
+.contact-box p{
+    margin-top:25px;
+    line-height:1.7;
+}
+
+.contact-form{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    position:relative;
+    z-index:2;
+}
+
+.contact-form input,
+.contact-form textarea{
+    border:0;
+    padding:17px 20px;
+    border-radius:15px;
+    background:rgba(255,250,241,.8);
+    color:var(--brown);
+    font-family:inherit;
+    outline:none;
+}
+
+.contact-form textarea{
+    min-height:130px;
+    resize:vertical;
+}
+
+.contact-form button{
+    background:var(--orange);
+    color:white;
+    padding:17px;
+    border-radius:50px;
+    font-weight:700;
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+footer{
+    background:var(--brown);
+    color:var(--cream);
+    padding:40px 5%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+footer strong{
+    color:var(--orange);
+}
+
+.socials{
+    display:flex;
+    gap:10px;
+}
+
+.social{
+    width:40px;
+    height:40px;
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    transition:.3s;
+}
+
+.social:hover{
+    background:var(--orange);
+    border-color:var(--orange);
+    transform:translateY(-4px);
+}
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(25,15,12,.75);
+    backdrop-filter:blur(12px);
+    display:none;
+    place-items:center;
+    z-index:3000;
+    padding:20px;
+}
+
+.modal.show{
+    display:grid;
+}
+
+.modal-box{
+    width:min(650px,100%);
+    background:var(--white);
+    color:var(--brown);
+    padding:40px;
+    border-radius:30px;
+    position:relative;
+    animation:modalIn .3s ease;
+}
+
+@keyframes modalIn{
+    from{transform:scale(.8);opacity:0}
+    to{transform:scale(1);opacity:1}
+}
+
+.close-modal{
+    position:absolute;
+    right:20px;
+    top:20px;
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    background:var(--cream-2);
+}
+
+.modal-box h2{
+    font-family:"Space Grotesk";
+    font-size:40px;
+    color:var(--orange);
+    margin-bottom:15px;
+}
+
+.modal-box p{
+    color:var(--muted);
+    line-height:1.7;
+}
+
+/* =========================================================
+   REVEAL
+========================================================= */
+
+.reveal{
+    opacity:0;
+    transform:translateY(40px);
+    transition:opacity .8s ease,transform .8s ease;
+}
+
+.reveal.visible{
+    opacity:1;
+    transform:translateY(0);
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media(max-width:850px){
+
+    nav{
+        width:94%;
+    }
+
+    .nav-links{
+        display:none;
+        position:absolute;
+        top:70px;
+        left:0;
+        width:100%;
+        background:var(--white);
+        padding:20px;
+        border-radius:25px;
+        flex-direction:column;
+        box-shadow:var(--shadow);
+    }
+
+    .nav-links.open{
+        display:flex;
+    }
+
+    .menu-btn{
+        display:grid;
+    }
+
+    .hero{
+        grid-template-columns:1fr;
+        padding-top:140px;
+    }
+
+    .hero h1{
+        font-size:62px;
+    }
+
+    .hero-visual{
+        height:450px;
+    }
+
+    .network-grid,
+    .about-grid,
+    .contact-box{
+        grid-template-columns:1fr;
+    }
+
+    .projects-grid{
+        grid-template-columns:1fr;
+    }
+
+    .skills-grid{
+        grid-template-columns:1fr;
+    }
+
+    .timeline::before{
+        left:10px;
+    }
+
+    .timeline-item,
+    .timeline-item:nth-child(odd),
+    .timeline-item:nth-child(even){
+        width:100%;
+        margin:0;
+        padding-left:40px;
+        padding-right:0;
+        text-align:left;
+    }
+
+    .timeline-dot,
+    .timeline-item:nth-child(even) .timeline-dot{
+        left:1px;
+        right:auto;
+    }
+
+    .contact-box{
+        padding:40px 25px;
+    }
+
+    footer{
+        flex-direction:column;
+        gap:20px;
+        text-align:center;
+    }
+}
+
+@media(max-width:500px){
+
+    section{
+        padding:80px 5%;
+    }
+
+    .hero{
+        padding-left:5%;
+        padding-right:5%;
+    }
+
+    .hero h1{
+        font-size:50px;
+        letter-spacing:-3px;
+    }
+
+    .hero-visual{
+        height:370px;
+    }
+
+    .profile-card{
+        inset:20px;
+    }
+
+    .floating-card{
+        transform:scale(.8);
+    }
+
+    .terminal-card{
+        left:-15px;
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+    .network-map{
+        min-height:420px;
+    }
+}
+
+
+/* =========================================================
+   SOUS-PAGES (ajouts)
+========================================================= */
+
+.subpage-hero{
+    padding:150px max(5%,calc((100vw - 1180px)/2)) 50px;
+}
+
+.breadcrumb{
+    font-size:13px;
+    font-weight:600;
+    color:var(--muted);
+    margin-bottom:22px;
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap;
+}
+
+.breadcrumb a:hover{
+    color:var(--orange);
+}
+
+.subpage-hero h1{
+    font-family:"Space Grotesk",sans-serif;
+    font-size:clamp(36px,5vw,62px);
+    line-height:.98;
+    letter-spacing:-2px;
+    text-transform:uppercase;
+    max-width:820px;
+}
+
+.subpage-lead{
+    max-width:640px;
+    color:var(--muted);
+    font-size:16px;
+    line-height:1.75;
+    margin-top:20px;
+}
+
+.detail-section{
+    padding:35px max(5%,calc((100vw - 1180px)/2));
+}
+
+.detail-section h2{
+    font-family:"Space Grotesk",sans-serif;
+    font-size:clamp(24px,3vw,34px);
+    letter-spacing:-1px;
+    text-transform:uppercase;
+    margin-bottom:16px;
+}
+
+.detail-section p{
+    color:var(--muted);
+    line-height:1.8;
+    font-size:15.5px;
+    max-width:760px;
+    margin-bottom:14px;
+}
+
+.info-card-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:18px;
+    margin:26px 0 36px;
+}
+
+.info-card{
+    background:var(--white);
+    border-radius:22px;
+    padding:22px;
+    box-shadow:var(--shadow);
+}
+
+.info-card .info-label{
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1px;
+    color:var(--orange);
+    margin-bottom:8px;
+}
+
+.info-card .info-value{
+    font-size:16px;
+    font-weight:700;
+}
+
+.placeholder-box{
+    border:2px dashed rgba(46,33,29,.25);
+    border-radius:22px;
+    padding:32px;
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+    background:var(--cream-2);
+}
+
+body.dark .placeholder-box{
+    border-color:rgba(255,244,223,.25);
+}
+
+.placeholder-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:16px;
+    margin:20px 0;
+}
+
+.project-grid-page{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:22px;
+    margin-top:26px;
+}
+
+.project-link-card{
+    display:block;
+    background:var(--white);
+    border-radius:var(--radius);
+    padding:28px;
+    box-shadow:var(--shadow);
+    transition:.3s;
+}
+
+.project-link-card:hover{
+    transform:translateY(-6px);
+}
+
+.project-link-card .pill{
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1px;
+    color:var(--orange);
+    margin-bottom:10px;
+    display:block;
+}
+
+.project-link-card h3{
+    font-family:"Space Grotesk",sans-serif;
+    font-size:19px;
+    margin-bottom:10px;
+    text-transform:uppercase;
+}
+
+.project-link-card p{
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.65;
+}
+
+.project-link-card .go{
+    margin-top:16px;
+    font-weight:700;
+    color:var(--orange);
+    font-size:13px;
+}
+
+.section-kicker{
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:1px;
+    color:var(--muted);
+    margin-bottom:6px;
+}
+
+.back-link{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-weight:700;
+    font-size:13px;
+    margin-bottom:20px;
+    color:var(--muted);
+}
+
+.back-link:hover{
+    color:var(--orange);
+}
+
+.step-list{
+    margin:22px 0;
+}
+
+.step-item{
+    display:flex;
+    gap:18px;
+    padding:18px 0;
+    border-top:1px solid rgba(46,33,29,.1);
+}
+
+body.dark .step-item{
+    border-color:rgba(255,244,223,.1);
+}
+
+.step-item:first-child{
+    border-top:0;
+    padding-top:0;
+}
+
+.step-num{
+    font-family:"Space Grotesk",sans-serif;
+    font-weight:700;
+    color:var(--orange);
+    font-size:20px;
+    min-width:34px;
+}
+
+.step-item h4{
+    font-size:15px;
+    margin-bottom:4px;
+}
+
+.step-item p{
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.65;
+    margin:0;
+    max-width:600px;
+}
+
+.cta-band{
+    background:var(--brown);
+    color:var(--cream);
+    border-radius:var(--radius);
+    padding:50px max(6%,40px);
+    margin:60px max(5%,calc((100vw - 1180px)/2)) 0;
+    text-align:center;
+}
+
+.cta-band h2{
+    font-family:"Space Grotesk",sans-serif;
+    font-size:clamp(22px,3vw,30px);
+    text-transform:uppercase;
+    margin-bottom:16px;
+}
+
+.two-col{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+}
+
+@media(max-width:820px){
+    .two-col{ grid-template-columns:1fr; }
+}
+
+.code-block{
+    background:var(--brown);
+    color:var(--cream);
+    border-radius:22px;
+    padding:24px;
+    overflow-x:auto;
+    font-family:monospace;
+    font-size:13px;
+    line-height:1.7;
+    margin:20px 0;
+    box-shadow:var(--shadow);
+}
+
+.code-block .cmt{
+    opacity:.55;
+}
+
+
+
+/* Stage 1 : structure et ressources documentaires */
+.stage-lead { max-width: 850px !important; }
+.stage-highlights { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:24px 0 34px; }
+.stage-highlight { display:flex; align-items:center; gap:14px; background:var(--white); padding:20px; border-radius:20px; box-shadow:var(--shadow); }
+.stage-highlight strong { color:var(--orange); font-family:"Space Grotesk",sans-serif; font-size:26px; }
+.stage-highlight span { font-weight:700; font-size:13px; line-height:1.4; }
+.stage-subtitle { font-family:"Space Grotesk",sans-serif; font-size:21px; margin-top:24px; }
+.stage-resources { display:flex; align-items:center; justify-content:space-between; gap:25px; margin-top:38px; padding:30px; background:var(--cream-2); border-radius:25px; }
+.stage-resources h3 { font-family:"Space Grotesk",sans-serif; font-size:24px; margin-bottom:10px; }
+.stage-resources p { margin-bottom:0; }
+.stage-resources .btn { white-space:normal; text-align:center; flex-shrink:0; }
+.stage-notice { font-size:12px !important; margin-top:12px; }
+@media(max-width:800px) { .stage-highlights { grid-template-columns:1fr; } .stage-resources { flex-direction:column; align-items:stretch; } }
+.resource-actions { display:flex; flex-direction:column; gap:9px; min-width:220px; }
+.report-preview { background:var(--white); padding:24px; border-radius:24px; margin-top:18px; box-shadow:var(--shadow); }
+.report-preview h3 { font-family:"Space Grotesk",sans-serif; margin-bottom:16px; }
+.report-preview object { display:block; width:100%; height:560px; border:1px solid rgba(128,128,128,.25); border-radius:12px; }
+@media(max-width:800px) { .resource-actions { width:100%; } .report-preview object { height:430px; } }
+
+/* Stage evidence gallery */
+.evidence-filters {display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 26px;}
+.evidence-filters button {border:1px solid var(--orange);border-radius:22px;padding:10px 15px;background:transparent;color:var(--brown);font-weight:700;}
+.evidence-filters button[aria-pressed="true"] {background:var(--orange);color:#fff;}
+.evidence-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:18px;}
+.evidence-card {display:flex;flex-direction:column;min-width:0;text-align:left;border:1px solid rgba(128,100,90,.16);border-radius:22px;background:var(--white);color:var(--brown);overflow:hidden;box-shadow:var(--shadow);transition:transform .2s;}
+.evidence-card:hover {transform:translateY(-5px);}
+.evidence-card img {display:block;width:100%;height:188px;object-fit:contain;background:#f0ece9;}
+.evidence-card-body {display:grid;gap:9px;padding:18px;}
+.evidence-card-body strong {font-family:"Space Grotesk",sans-serif;font-size:16px;}
+.evidence-card-body small {font-size:12px;line-height:1.5;color:var(--muted);}
+.evidence-card-body em {font-style:normal;color:var(--orange);font-size:12px;font-weight:700;}
+.evidence-card[hidden] {display:none;}
+.gallery-dialog[hidden] {display:none;}
+.gallery-dialog {position:fixed;inset:0;z-index:5000;background:rgba(18,14,13,.88);padding:18px;display:grid;place-items:center;}
+.gallery-dialog-panel {background:var(--white);color:var(--brown);border-radius:20px;padding:18px;width:min(1050px,100%);max-height:94vh;overflow:auto;}
+.gallery-dialog-top,.gallery-dialog-nav {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.gallery-dialog-top h3 {font-family:"Space Grotesk",sans-serif;font-size:20px;}
+.gallery-dialog-top button,.gallery-dialog-nav button {border-radius:12px;padding:10px 14px;background:var(--cream-2);color:var(--brown);}
+.gallery-dialog-panel img {max-width:100%;max-height:65vh;display:block;object-fit:contain;margin:15px auto;}
+.gallery-dialog-panel p {color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:12px;}
+.gallery-dialog-nav span {font-size:12px;}
+body.gallery-open {overflow:hidden;}
+a:focus-visible,button:focus-visible {outline:3px solid var(--purple);outline-offset:3px;}
+@media(max-width:570px){.evidence-grid {grid-template-columns:1fr;}.gallery-dialog-panel img {max-height:54vh;}.gallery-dialog-nav button {padding:10px 7px;}}
+@media(prefers-reduced-motion:reduce){.evidence-card{transition:none;}}
+</style>
+</head>
+
+<body>
+
+<div class="cursor"></div>
+
+<!-- =====================================================
+     NAVIGATION
+===================================================== -->
+
+<nav>
+
+    <a href="index.html#home" class="logo">
+        NETWORK<br>
+        <span>ADMIN.</span>
+    </a>
+
+    <ul class="nav-links" id="navLinks">
+        <li><a href="index.html#home">ACCUEIL</a></li>
+        <li><a href="index.html#about">À PROPOS</a></li>
+        <li><a href="index.html#skills">COMPÉTENCES</a></li>
+        <li><a href="index.html#experience">PARCOURS</a></li>
+        <li><a href="projets.html">PROJETS</a></li>
+        <li><a href="index.html#contact">CONTACT</a></li>
+    </ul>
+
+    <div class="nav-actions">
+        <button class="circle-btn" id="themeBtn" type="button" aria-label="Changer le thème">☼</button>
+        <button class="circle-btn menu-btn" id="menuBtn" type="button" aria-label="Ouvrir le menu">☰</button>
+    </div>
+
+</nav>
+
+<main>
+
+<!-- =====================================================
+     HERO SOUS-PAGE
+===================================================== -->
+
+<section class="subpage-hero">
+
+<div class="breadcrumb">
+    <a href="index.html#home">Accueil</a> / <span>Projets</span>
+</div>
+
+<div class="eyebrow">MES RÉALISATIONS</div>
+
+<h1>PROJETS & <span class="orange">MISSIONS.</span></h1>
+
+<p class="subpage-lead">
+    Retrouve ici le détail de mes missions réalisées en formation (autour de GLPI)
+    ainsi que mes projets personnels, menés en autonomie pour approfondir mes
+    compétences en réseaux, systèmes et automatisation.
+</p>
+
+</section>
+
+
+<!-- =====================================================
+     STAGE 1 : GLPI
+===================================================== -->
+<section class="detail-section reveal" id="stage-1" aria-labelledby="stage1-title">
+  <div class="section-kicker">BTS SIO • OPTION SISR • EXPÉRIENCE PROFESSIONNELLE</div>
+  <h2 id="stage1-title">PREMIER STAGE : MISSIONS GLPI</h2>
+  <p class="stage-lead">Lors de mon premier stage, j'ai travaillé autour de GLPI, un outil de gestion des services informatiques. Mes missions portaient sur trois axes complémentaires : l'administration des profils utilisateurs, la préparation d'un formulaire pour les nouveaux arrivants et l'étude d'une migration vers GLPI 11.</p>
+  <div class="stage-highlights" aria-label="Axes de travail du premier stage">
+    <div class="stage-highlight"><strong>01</strong><span>Étude de migration GLPI 11</span></div>
+    <div class="stage-highlight"><strong>02</strong><span>Formulaire nouveaux arrivants</span></div>
+    <div class="stage-highlight"><strong>03</strong><span>Droits et profils utilisateurs</span></div>
+  </div>
+  <h3 class="stage-subtitle">MES MISSIONS</h3>
+  <div class="project-grid-page">
+    <a href="mission-1.html" class="project-link-card">
+      <span class="pill">MISSION 1 • MAINTENANCE APPLICATIVE</span>
+      <h3>Analyse de migration vers GLPI 11</h3>
+      <p>Analyse du passage de GLPI 10.0.6 à GLPI 11 : bénéfices attendus, risques liés aux données et aux plugins, et préconisations de tests en préproduction.</p>
+      <div class="go">Découvrir la mission →</div>
+    </a>
+    <a href="mission-2.html" class="project-link-card">
+      <span class="pill">MISSION 2 • SUPPORT UTILISATEUR</span>
+      <h3>Création d'un formulaire</h3>
+      <p>Étude d'un formulaire GLPI pour centraliser les demandes d'arrivée des collaborateurs, auparavant suivies dans un fichier Excel. Le déploiement reste à documenter.</p>
+      <div class="go">Découvrir la mission →</div>
+    </a>
+    <a href="mission-3.html" class="project-link-card">
+      <span class="pill">MISSION 3 • ANALYSE</span>
+      <h3>Analyse de l'existant</h3>
+      <p>Analyse du fonctionnement de GLPI, adaptation des rôles et profils, simplification de l'interface Helpdesk et tests des permissions de création et de suivi des tickets.</p>
+      <div class="go">Découvrir la mission →</div>
+    </a>
+  </div>
+  <div class="stage-resources" id="rapport-stage-1">
+    <div>
+      <span class="section-kicker">DOCUMENT DE STAGE · VERSION EN COURS</span>
+      <h3>Rapport de stage : GLPI</h3>
+      <p>Compte rendu de ma première semaine : paramétrage des droits utilisateurs, réflexion sur un formulaire d'accueil et analyse d'une évolution vers GLPI 11. Le rapport est encore en cours de rédaction.</p>
+    </div>
+    <div class="resource-actions">
+      <a class="btn btn-primary" href="rapport-stage-glpi.pdf" target="_blank" rel="noopener noreferrer">OUVRIR LE RAPPORT ↗</a>
+      <a class="btn btn-secondary" href="rapport-stage-glpi.pdf" download="rapport-stage-glpi.pdf">TÉLÉCHARGER LE PDF ↓</a>
+    </div>
+  </div>
+  <div class="report-preview">
+    <h3>Aperçu du rapport</h3>
+    <object data="rapport-stage-glpi.pdf#toolbar=1" type="application/pdf" aria-label="Aperçu du rapport de stage GLPI en cours de rédaction">
+      <p>L'aperçu PDF n'est pas pris en charge sur ce navigateur. <a href="rapport-stage-glpi.pdf">Ouvrir le rapport</a>.</p>
+    </object>
+  </div>
+  <p class="stage-notice">Rapport en cours de rédaction. Les illustrations figurent dans la galerie ci-dessous.</p>
+</section>
+<section class="detail-section evidence-section" id="preuves-stage-1" aria-labelledby="evidence-heading">
+ <div class="section-kicker">PREUVES ET ILLUSTRATIONS</div>
+ <h2 id="evidence-heading">CAPTURES ET SCHÉMAS DU STAGE</h2>
+ <p>Ces éléments illustrent les travaux autour de GLPI : analyse de l'existant, formulaire d'accueil et étude de migration. Certaines captures représentent des objectifs ou des environnements d'essai, et non des résultats de production validés.</p>
+ <div class="evidence-filters" role="group" aria-label="Filtrer les captures">
+  <button type="button" data-filter="all" aria-pressed="true">Tout voir</button>
+  <button type="button" data-filter="analyse" aria-pressed="false">Analyse et migration</button>
+  <button type="button" data-filter="formulaire" aria-pressed="false">Formulaire</button>
+  <button type="button" data-filter="interface" aria-pressed="false">GLPI et tickets</button>
+ </div>
+ <div class="evidence-grid">
+<button type="button" class="evidence-card" data-gallery-index="0" aria-label="Agrandir : Analyse avant / après">
+  <img src="assets/images/stage1/tableau_situation_initiale_finale_glpi-edited.webp" loading="lazy" alt="Analyse avant / après">
+  <span class="evidence-card-body"><strong>Analyse avant / après</strong><small>Synthèse des améliorations envisagées pour GLPI. Les résultats affichés sur le schéma doivent être vérifiés avant d’être présentés comme acquis.</small><em>Agrandir ↗</em></span>
+</button>
+<button type="button" class="evidence-card" data-gallery-index="1" aria-label="Agrandir : Compétences BTS SIO SISR">
+  <img src="assets/images/stage1/schema_competences_bts_sio_sisr_stage-2-1-edited.webp" loading="lazy" alt="Compétences BTS SIO SISR">
+  <span class="evidence-card-body"><strong>Compétences BTS SIO SISR</strong><small>Correspondance proposée entre les missions et les blocs de compétences du BTS.</small><em>Agrandir ↗</em></span>
+</button>
+<button type="button" class="evidence-card" data-gallery-index="2" aria-label="Agrandir : Stratégie de migration">
+  <img src="assets/images/stage1/migration_glpi_10_vers_11_schema-1.webp" loading="lazy" alt="Stratégie de migration">
+  <span class="evidence-card-body"><strong>Stratégie de migration</strong><small>Schéma de la démarche envisagée : conservation d’une solution de secours, migration et vérifications.</small><em>Agrandir ↗</em></span>
+</button>
+<button type="button" class="evidence-card" data-gallery-index="3" aria-label="Agrandir : Suivi d’origine sous Excel">
+  <img src="assets/images/stage1/20260622-capture-formulaure-on-boarding-source-1.png" loading="lazy" alt="Suivi d’origine sous Excel">
+  <span class="evidence-card-body"><strong>Suivi d’origine sous Excel</strong><small>Extrait de l’ancien fichier de coordination, avec des données floutées.</small><em>Agrandir ↗</em></span>
+</button>
+<button type="button" class="evidence-card" data-gallery-index="4" aria-label="Agrandir : Besoins en équipements">
+  <img src="assets/images/stage1/image-17.png" loading="lazy" alt="Besoins en équipements">
+  <span class="evidence-card-body"><strong>Besoins en équipements</strong><small>Champs du formulaire dédiés à la préparation du poste de travail et de la téléphonie.</small><em>Agrandir ↗</em></span>
+</button>
+<button type="button" class="evidence-card" data-gallery-index="5" aria-label="Agrandir : Collaboration et communication">
+  <img src="assets/images/stage1/image-18.png" loading="lazy" alt="Collaboration et communication">
+  <span class="evidence-card-body"><strong>Collaboration et communication</strong><small>Champs concernant les accès à la messagerie, aux outils collaboratifs et aux besoins numériques.</small><em>Agrandir ↗</em></span>
+</button>
+<button type="button" class="evidence-card" data-gallery-index="6" aria-label="Agrandir : Besoins métier">
+  <img src="assets/images/stage1/image-20.png" loading="lazy" alt="Besoins métier">
+  <span class="evidence-card-body"><strong>Besoins métier</strong><small>Champs spécifiques à certains profils métiers.</small><em>Agrandir ↗</em></span>
+</button>
+<button type="button" class="evidence-card" data-gallery-index="7" aria-label="Agrandir : Informations complémentaires">
+  <img src="assets/images/stage1/image-21.png" loading="lazy" alt="Informations complémentaires">
+  <span class="evidence-card-body"><strong>Informations complémentaires</strong><small>Zone de commentaires et de pièces jointes du formulaire.</small><em>Agrandir ↗</em></span>
+</button>
+<button type="button" class="evidence-card" data-gallery-index="8" aria-label="Agrandir : GLPI 10.0.6">
+  <img src="assets/images/stage1/image-1.png" loading="lazy" alt="GLPI 10.0.6">
+  <span class="evidence-card-body"><strong>GLPI 10.0.6</strong><small>Capture de l’interface de l’instance GLPI 10.0.6.</small><em>Agrandir ↗</em></span>
+</button>
+<button type="button" class="evidence-card" data-gallery-index="9" aria-label="Agrandir : GLPI 11.0.7">
+  <img src="assets/images/stage1/image-3.png" loading="lazy" alt="GLPI 11.0.7">
+  <span class="evidence-card-body"><strong>GLPI 11.0.7</strong><small>Capture de l’interface affichant GLPI 11.0.7, sans conclure à une mise en production.</small><em>Agrandir ↗</em></span>
+</button>
+<button type="button" class="evidence-card" data-gallery-index="10" aria-label="Agrandir : Vue des tickets GLPI">
+  <img src="assets/images/stage1/image.png" loading="lazy" alt="Vue des tickets GLPI">
+  <span class="evidence-card-body"><strong>Vue des tickets GLPI</strong><small>Tableau de bord des tickets utilisé pour examiner le suivi des demandes.</small><em>Agrandir ↗</em></span>
+</button>
+ </div>
+ <p class="stage-notice">Attention : vérifier les autorisations de diffusion et masquer les données d'entreprise avant une mise en ligne publique.</p>
+</section>
+<div class="gallery-dialog" id="evidenceDialog" role="dialog" aria-modal="true" aria-labelledby="galleryDialogTitle" hidden>
+ <div class="gallery-dialog-panel">
+  <div class="gallery-dialog-top"><h3 id="galleryDialogTitle"></h3><button type="button" id="galleryClose" aria-label="Fermer l'image">✕</button></div>
+  <img id="galleryFullImage" alt="">
+  <p id="galleryCaption"></p>
+  <div class="gallery-dialog-nav"><button type="button" id="galleryPrevious">← Précédent</button><span id="galleryPosition" aria-live="polite"></span><button type="button" id="galleryNext">Suivant →</button></div>
+ </div>
+</div>
+<!-- =====================================================
+     PROJETS PERSONNELS
+===================================================== -->
+
+<section class="detail-section reveal">
+
+<div class="section-kicker">EN AUTONOMIE</div>
+
+<h2>PROJETS PERSONNELS</h2>
+
+<p>
+En dehors des cours, je monte mes propres petits projets pour pratiquer
+concrètement le réseau, les systèmes et l'automatisation.
+</p>
+
+<div class="project-grid-page">
+
+<a href="projet-perso-1.html" class="project-link-card">
+    <span class="pill">RÉSEAU</span>
+    <h3>Home Lab Réseau</h3>
+    <p>
+    Maquette réseau multi-VLAN sous Packet Tracer / GNS3 : routage
+    inter-VLAN, DHCP, DNS et règles de sécurité de base.
+    </p>
+    <div class="go">Voir le détail →</div>
+</a>
+
+<a href="projet-perso-2.html" class="project-link-card">
+    <span class="pill">AUTOMATISATION</span>
+    <h3>Script de supervision réseau</h3>
+    <p>
+    Script Bash/PowerShell qui vérifie automatiquement l'état
+    d'équipements réseau et alerte en cas de panne.
+    </p>
+    <div class="go">Voir le détail →</div>
+</a>
+
+</div>
+
+</section>
+
+
+<section class="detail-section reveal" id="stage-2" aria-labelledby="stage2-title">
+ <div class="section-kicker">ÉVOLUTION PROFESSIONNELLE</div>
+ <h2 id="stage2-title">DEUXIÈME STAGE</h2>
+ <p>Cette section accueillera la présentation de ma deuxième expérience, ses missions, les outils utilisés, les difficultés rencontrées et les preuves de réalisation. Elle sera complétée avec les informations de ce stage.</p>
+ <div class="placeholder-box">Présentation en préparation • aucune mission ni résultat inventé</div>
+</section>
+<div class="cta-band reveal">
+
+<h2>Une question sur un de ces projets ?</h2>
+
+<a href="index.html#contact" class="btn btn-primary">
+    ME CONTACTER →
+</a>
+
+</div>
+
+
+</main>
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
+<footer>
+
+<div>
+    © 2026 <strong>Ilyas Bjay</strong> — BJAY ILYAS
+</div>
+
+<div class="socials">
+
+<a class="social" href="https://github.com/bjayilyas-lang" target="_blank">GH</a>
+
+<a class="social" href="mailto:bjayilyas@gmail.com">@</a>
+
+</div>
+
+</footer>
+
+
+<script>
+
+/* CURSEUR */
+const cursor = document.querySelector(".cursor");
+
+document.addEventListener("mousemove", e => {
+    cursor.style.left = e.clientX + "px";
+    cursor.style.top = e.clientY + "px";
+});
+
+document.querySelectorAll("a,button,.project-link-card").forEach(el => {
+    el.addEventListener("mouseenter", () => cursor.classList.add("active"));
+    el.addEventListener("mouseleave", () => cursor.classList.remove("active"));
+});
+
+/* MOBILE MENU */
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
+
+menuBtn.addEventListener("click", () => {
+    navLinks.classList.toggle("open");
+});
+
+document.querySelectorAll(".nav-links a").forEach(link => {
+    link.addEventListener("click", () => {
+        navLinks.classList.remove("open");
+    });
+});
+
+/* DARK MODE */
+const themeBtn = document.getElementById("themeBtn");
+
+themeBtn.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+    themeBtn.textContent =
+        document.body.classList.contains("dark") ? "☾" : "☼";
+});
+
+/* SCROLL REVEAL */
+const observer = new IntersectionObserver(
+    entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+            }
+        });
+    },
+    { threshold: .12 }
+);
+
+document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+
+/* Interactive gallery of stage evidence */
+(() => {
+ const cards=Array.from(document.querySelectorAll('.evidence-card'));
+ const dialog=document.getElementById('evidenceDialog');
+ if(!cards.length || !dialog) return;
+ const image=document.getElementById('galleryFullImage');
+ const title=document.getElementById('galleryDialogTitle');
+ const caption=document.getElementById('galleryCaption');
+ const position=document.getElementById('galleryPosition');
+ const close=document.getElementById('galleryClose');
+ const prev=document.getElementById('galleryPrevious');
+ const next=document.getElementById('galleryNext');
+ let current=0,lastFocus=null;
+ const groups=['analyse','analyse','analyse','formulaire','formulaire','formulaire','formulaire','formulaire','interface','interface','interface'];
+ const visible=()=>cards.map((el,i)=>el.hidden?-1:i).filter(i=>i!==-1);
+ function show(i){
+  current=i;
+  const card=cards[i], thumb=card.querySelector('img');
+  image.src=thumb.src;image.alt=thumb.alt;
+  title.textContent=card.querySelector('strong').textContent;
+  caption.textContent=card.querySelector('small').textContent;
+  const list=visible();position.textContent=(list.indexOf(i)+1)+' / '+list.length;
+ }
+ function open(i){lastFocus=document.activeElement;dialog.hidden=false;document.body.classList.add('gallery-open');show(i);close.focus();}
+ function dismiss(){dialog.hidden=true;document.body.classList.remove('gallery-open');image.removeAttribute('src');if(lastFocus)lastFocus.focus();}
+ function shift(direction){const list=visible();const k=list.indexOf(current);if(k>=0)show(list[(k+direction+list.length)%list.length]);}
+ cards.forEach((el,i)=>el.addEventListener('click',()=>open(i)));
+ close.addEventListener('click',dismiss);
+ prev.addEventListener('click',()=>shift(-1));next.addEventListener('click',()=>shift(1));
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dismiss();});
+ document.addEventListener('keydown',e=>{
+  if(dialog.hidden)return;
+  if(e.key==='Escape')dismiss();
+  if(e.key==='ArrowLeft')shift(-1);
+  if(e.key==='ArrowRight')shift(1);
+  if(e.key==='Tab'){
+    const controls=[close,prev,next];const first=controls[0],last=controls[controls.length-1];
+    if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus();}
+  }
+ });
+ document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{
+  const filter=btn.dataset.filter;
+  document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+  cards.forEach((card,i)=>{card.hidden=filter!=='all' && groups[i]!==filter;});
+ }));
+})();
+</script>
+
+</body>
+</html>
