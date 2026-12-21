@@ -226,3 +226,173 @@
     bottom:10px;
   }
 }
+
+/* MacBook interactif — bureau, applications et modules réseau */
+.laptop-3d-card.is-fullscreen{
+  position:fixed;
+  inset:18px;
+  z-index:1000;
+  border-radius:24px;
+  background:var(--cream-2);
+  box-shadow:0 30px 100px rgba(27,18,15,.45);
+}
+.laptop-3d-card.is-fullscreen .laptop-stage{height:calc(100vh - 180px);min-height:420px}
+
+.mac-desktop{
+  display:none;
+  position:absolute;
+  inset:3%;
+  z-index:8;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.35);
+  border-radius:18px;
+  background:
+    radial-gradient(circle at 18% 18%,rgba(255,255,255,.32),transparent 23%),
+    linear-gradient(135deg,#bda6ca 0%,#ef9c9d 52%,#f2b784 100%);
+  box-shadow:0 26px 70px rgba(39,24,22,.34);
+  color:#241c1b;
+  cursor:default;
+  touch-action:none;
+  transition:filter .25s ease;
+}
+.laptop-stage.is-desktop .mac-desktop{display:block}
+.laptop-stage.is-desktop #laptopCanvas,
+.laptop-stage.is-desktop .laptop-hint,
+.laptop-stage.is-desktop .component-annotations,
+.laptop-stage.is-desktop .component-card{display:none}
+.mac-desktop.wallpaper-sunset{background:linear-gradient(135deg,#f6b77d,#d66b85 55%,#57466e)}
+.mac-desktop.wallpaper-slate{background:linear-gradient(135deg,#687789,#313a45)}
+.mac-menu{
+  height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 14px;
+  background:rgba(250,247,238,.78);
+  border-bottom:1px solid rgba(45,36,31,.08);
+  backdrop-filter:blur(16px);
+  font-size:.72rem;
+}
+.desktop-icons{
+  position:absolute;
+  right:14px;
+  top:48px;
+  display:grid;
+  gap:10px;
+}
+.desktop-icon{
+  width:72px;
+  border:0;
+  background:transparent;
+  color:#fff;
+  text-shadow:0 1px 4px rgba(0,0,0,.45);
+  display:grid;
+  justify-items:center;
+  gap:4px;
+  font-size:.62rem;
+}
+.desktop-icon i{
+  width:46px;height:46px;
+  display:grid;place-items:center;
+  border-radius:12px;
+  background:rgba(37,42,52,.82);
+  box-shadow:0 8px 18px rgba(30,25,25,.22);
+  font-size:1.15rem;
+}
+.desktop-dock{
+  position:absolute;
+  left:50%;
+  bottom:8px;
+  transform:translateX(-50%);
+  display:flex;
+  gap:7px;
+  padding:7px;
+  border-radius:16px;
+  background:rgba(255,255,255,.62);
+  border:1px solid rgba(255,255,255,.55);
+  backdrop-filter:blur(18px);
+  box-shadow:0 10px 28px rgba(32,24,22,.22);
+}
+.desktop-dock button{
+  width:40px;height:40px;border:0;border-radius:11px;
+  background:rgba(52,56,66,.9);color:#fff;
+}
+.desktop-dock button:hover{transform:translateY(-5px);box-shadow:0 8px 14px rgba(30,25,25,.25)}
+.desktop-window{
+  display:none;
+  position:absolute;
+  z-index:12;
+  width:min(78%,620px);
+  height:min(72%,390px);
+  left:8%;
+  top:12%;
+  overflow:hidden;
+  border-radius:13px;
+  background:#fffaf1;
+  border:1px solid rgba(46,36,31,.15);
+  box-shadow:0 18px 45px rgba(38,27,23,.28);
+  touch-action:none;
+}
+.desktop-window.is-open{display:block}
+.desktop-window.is-maximized{inset:34px 8px 58px;width:auto;height:auto}
+.desktop-window.is-minimized{display:none}
+.window-titlebar{
+  height:38px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  background:#efebe3;
+  border-bottom:1px solid rgba(46,36,31,.08);
+  font-size:.72rem;
+  cursor:move;
+  user-select:none;
+}
+.window-dots{position:absolute;left:10px;display:flex;gap:6px}
+.window-dots button{width:11px;height:11px;border:0;border-radius:50%;padding:0}
+.window-dots .close{background:#ff6258}.window-dots .minimize{background:#ffc14d}.window-dots .maximize{background:#30c94a}
+.terminal-sim{height:calc(100% - 38px);overflow:auto;background:rgba(20,22,25,.96);color:#e9eee9;padding:14px;font-family:"SFMono-Regular",Consolas,monospace;font-size:.72rem}
+.terminal-sim-output{white-space:pre-wrap;line-height:1.55}
+.terminal-sim-output b{color:#ff725c}.terminal-sim-input{display:flex;gap:8px;color:#72d4a7}
+.terminal-sim-input input{flex:1;border:0;outline:0;background:transparent;color:#fff;font-family:inherit}
+.network-app{display:grid;grid-template-columns:minmax(260px,1fr) 210px;height:calc(100% - 38px)}
+.network-topology{
+  position:relative;
+  background:
+    linear-gradient(rgba(72,93,104,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(72,93,104,.08) 1px,transparent 1px),
+    #edf2f1;
+  background-size:22px 22px;
+}
+.net-node{
+  position:absolute;z-index:2;width:62px;height:58px;border:0;border-radius:10px;
+  background:#fff;color:#2f3739;box-shadow:0 6px 14px rgba(49,67,70,.16);
+  display:grid;place-items:center;gap:2px;font-size:.56rem;
+}
+.net-node i{font-size:1.05rem;color:#de6d54}.net-node.router{left:42%;top:8%}.net-node.switch{left:42%;top:36%}
+.net-node.c1{left:10%;top:66%}.net-node.c2{left:43%;top:66%}.net-node.c3{left:74%;top:66%}.net-node.server{left:76%;top:34%}
+.net-node.is-down{background:#ffdada;color:#a12f27}.net-node.is-down i{color:#d13a30}.net-node.is-ping{animation:netPulse .7s ease 3}
+@keyframes netPulse{50%{box-shadow:0 0 0 8px rgba(255,114,92,.22),0 8px 16px rgba(49,67,70,.18);transform:translateY(-3px)}}
+.network-panel{padding:12px;overflow:auto;border-left:1px solid #ddd5cb;font-size:.64rem}
+.network-panel strong{display:block;margin-bottom:7px}.network-panel button,.network-panel select,.network-panel input{min-height:28px;margin:3px 0;border:1px solid #d7cec2;border-radius:7px;background:#fff;font-size:.58rem}
+.ping-controls{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}.ping-controls button{grid-column:1/-1;background:#ff725c;color:#fff}
+.net-actions,.dhcp-dns{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:7px}.dhcp-dns input{grid-column:1/-1}
+#networkResult{margin-top:8px;padding:7px;border-radius:7px;background:#f2ede4;line-height:1.45}
+.app-project-grid{height:calc(100% - 38px);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
+.app-project-grid article{border:1px solid #eadfce;border-radius:10px;padding:12px;background:#fbf7ef}.app-project-grid i{color:#ff725c}.app-project-grid h3{font-size:.78rem}.app-project-grid p{font-size:.62rem}.app-project-grid a{font-size:.62rem;color:#b84a38;font-weight:700}
+.portfolio-app{height:calc(100% - 38px);padding:18px}.portfolio-app article{padding-bottom:12px}.portfolio-app h3{margin:0}.portfolio-app p{font-size:.72rem}.portfolio-app nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.portfolio-app a{padding:10px;border-radius:8px;background:#f1ebe1;color:#2f2925;font-size:.68rem}
+.settings-app{height:calc(100% - 38px);display:grid;gap:10px;padding:16px}.settings-app label{display:flex;justify-content:space-between;align-items:center;font-size:.68rem}.settings-app input[type=range]{width:45%}.settings-app button{border:0;border-radius:8px;background:#ff725c;color:#fff;font-size:.68rem}
+.component-annotations{display:none;position:absolute;inset:0;z-index:7;pointer-events:none}.component-annotations.is-visible{display:block}.component-annotations button{position:absolute;left:var(--x);top:var(--y);pointer-events:auto;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(38,42,47,.82);color:#fff;font-size:.62rem;padding:7px 10px;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.component-card{display:none;position:absolute;right:18px;bottom:18px;z-index:9;width:210px;padding:12px;border-radius:12px;background:rgba(255,250,241,.92);box-shadow:0 12px 30px rgba(55,38,30,.2);font-size:.66rem}.component-card.is-visible{display:block}.component-card button{position:absolute;right:7px;top:5px;border:0;background:transparent}
+.mac-desktop.is-dark{filter:brightness(.78) saturate(.85)}
+
+@media(max-width:700px){
+  .laptop-3d-card.is-fullscreen{inset:0;border-radius:0}
+  .mac-desktop{inset:1%;border-radius:12px}
+  .desktop-icons{display:none}
+  .desktop-window{left:3%;top:10%;width:94%;height:74%}
+  .network-app{grid-template-columns:1fr}.network-panel{display:none}.network-app.is-detail-open .network-panel{display:block;position:absolute;right:0;top:38px;bottom:0;width:210px;background:#fffaf1}
+  .desktop-dock button{width:36px;height:36px}
+  .app-project-grid{grid-template-columns:1fr;overflow:auto}.app-project-grid article{min-height:90px}
+  .component-card{right:8px;bottom:8px;width:180px}
+}
