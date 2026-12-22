@@ -23,3 +23,9 @@ a,button{ -webkit-tap-highlight-color:transparent}
 @media(hover:none){:where(.project-link-card,.project-card,.skill-card):hover{transform:none;box-shadow:inherit}}
 @media(max-width:640px){#portfolio-top{right:15px;bottom:15px;width:42px;height:42px}#portfolio-progress{height:2px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}[data-xp-reveal]{opacity:1;transform:none}}
+
+.portfolio-cv-link{position:fixed;left:24px;bottom:24px;z-index:10010;display:inline-flex;align-items:center;gap:9px;padding:13px 18px;border-radius:999px;background:var(--xp-ink,#2e211d);color:var(--xp-surface,#fffaf1);border:1px solid #ff82aa66;box-shadow:0 12px 30px #3b211d24;font:800 12px/1 'DM Sans',sans-serif;letter-spacing:.7px;text-decoration:none;transition:transform .22s,background .22s,color .22s}
+.portfolio-cv-link span{color:#ff82aa;font-size:17px}
+.portfolio-cv-link:hover{transform:translateY(-4px);background:#ff4b2b;color:white}
+@media(max-width:640px){.portfolio-cv-link{left:14px;bottom:14px;padding:12px 15px;font-size:11px}}
+@media print{.portfolio-cv-link{display:none!important}}
