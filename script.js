@@ -906,22 +906,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 event.preventDefault();
 
+                // Site statique : le message est préparé dans la messagerie du visiteur
+                const [nom, email, message] = [...contactForm.querySelectorAll("input, textarea")]
+                    .map(c => c.value.trim());
 
-                notification.classList.add(
-                    "show"
-                );
-
-
-                contactForm.reset();
-
-
-                setTimeout(() => {
-
-                    notification.classList.remove(
-                        "show"
-                    );
-
-                }, 3500);
+                window.location.href = "mailto:bjayilyas@gmail.com?subject=" +
+                    encodeURIComponent("Portfolio : message de " + nom) +
+                    "&body=" + encodeURIComponent(message + "\n\n" + nom + " (" + email + ")");
 
             }
         );

@@ -2297,8 +2297,10 @@ required
 ></textarea>
 
 <button type="submit">
-    ENVOYER LE MESSAGE →
+    OUVRIR MA MESSAGERIE →
 </button>
+
+<p style="margin-top:10px;font-size:.8rem">Ou écrivez à <a href="mailto:bjayilyas@gmail.com">bjayilyas@gmail.com</a></p>
 
 </form>
 
@@ -2621,23 +2623,12 @@ document.getElementById("contactForm")
 
     e.preventDefault();
 
-    const button = e.target.querySelector("button");
-
-    button.textContent =
-        "✓ MESSAGE PRÉPARÉ !";
-
-    button.style.background =
-        "#58b89c";
-
-    setTimeout(() => {
-
-        button.textContent =
-            "ENVOYER LE MESSAGE →";
-
-        button.style.background =
-            "";
-
-    },3000);
+    // Site statique : le message est préparé dans la messagerie du visiteur
+    const champs = e.target.querySelectorAll("input, textarea");
+    const [nom, email, message] = [...champs].map(c => c.value.trim());
+    window.location.href = "mailto:bjayilyas@gmail.com?subject=" +
+        encodeURIComponent("Portfolio : message de " + nom) +
+        "&body=" + encodeURIComponent(message + "\n\n" + nom + " (" + email + ")");
 
 });
 
