@@ -118,6 +118,7 @@
   function refresh() {
     lab.querySelector('[data-link="switch-pc"]').classList.toggle("is-down", fault === "cable");
     $("labRepair").hidden = !fault;
+    lab.classList.toggle("is-incident", Boolean(fault));
     $("labClock").hidden = !fault;
     $("labStart").textContent = fault ? "Abandonner" : "Lancer un incident";
     if (selected) select(selected);
