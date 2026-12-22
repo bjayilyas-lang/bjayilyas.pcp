@@ -1,624 +1,535 @@
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { initDesktop, drawScreen } from "./desktop.js";
 
-const stage = document.getElementById("laptopStage");
-const canvas = document.getElementById("laptopCanvas");
-const loading = document.getElementById("laptopLoading");
+const $ = (id) => document.getElementById(id);
+const card = $("pc3d"), stage = $("laptopStage"), canvas = $("laptopCanvas");
 
-if (stage && canvas) {
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-  camera.position.set(0, 3.2, 8.8);
+// Dimensions (une unité ≈ 5 cm)
+const W = 6, D = 4.1, BASE_H = 0.2, TOP = BASE_H / 2, LID_T = 0.085, LID_D = 3.98, GAP = 0.026;
+const HINGE_Z = -D / 2 + 0.06;
+const CLOSED = Math.PI / 2, OPENED = -0.28;
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
-  renderer.setSize(stage.clientWidth, stage.clientHeight, false);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const state = { open: false, power: false, desktop: false, components: false, auto: false, speed: 1, backlight: true };
+const HOME = { yaw: -0.5, pitch: 0.5, zoom: 1 };
+const view = { ...HOME };
+
+let screenDirty = true;
+const desktop = initDesktop({
+  onChange: () => { screenDirty = true; },
+  onSetting(name, value) {
+    if (name === "backlight") state.backlight = value;
+    if (name === "auto") setAuto(value);
+    if (name === "speed") state.speed = value;
+  }
+});
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+} catch {
+  $("laptopLoading").textContent = "3D indisponible sur ce navigateur. Le bouton Bureau reste utilisable.";
+}
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+const laptop = new THREE.Group();
+scene.add(laptop);
+
+/* ---------- Outils ---------- */
+function canvasTexture(w, h, draw, srgb = true) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  draw(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer ? renderer.capabilities.getMaxAnisotropy() : 1;
+  return t;
+}
+
+function roundedShape(w, d, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -d / 2;
+  s.moveTo(x + r, y);
+  s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0);
+  s.lineTo(x + w, y + d - r); s.absarc(x + w - r, y + d - r, r, 0, Math.PI / 2);
+  s.lineTo(x + r, y + d); s.absarc(x + r, y + d - r, r, Math.PI / 2, Math.PI);
+  s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+  return s;
+}
+
+// Plaque horizontale à coins arrondis et arêtes chanfreinées, centrée sur son origine
+function slab(w, h, d, r, material, bevel = Math.min(0.018, h / 3), hole = 0) {
+  const shape = roundedShape(w - bevel * 2, d - bevel * 2, Math.max(r - bevel, 0.005));
+  if (hole) shape.holes.push(roundedShape(w - hole * 2, d - hole * 2, Math.max(r - hole, 0.02)));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: h - bevel * 2, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 10 });
+  g.translate(0, 0, -(h - bevel * 2) / 2);
+  g.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(g, material);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+
+function add(parent, mesh, x, y, z) { mesh.position.set(x, y, z); parent.add(mesh); return mesh; }
+
+function flat(w, d, material) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), material);
+  m.rotation.x = -Math.PI / 2;
+  return m;
+}
+
+/* ---------- Matériaux PBR ---------- */
+// Carte de normales : grain fin de l'aluminium sablé
+const grain = canvasTexture(256, 256, (c, w, h) => {
+  const img = c.createImageData(w, h);
+  for (let i = 0; i < img.data.length; i += 4) {
+    img.data[i] = 128 + (Math.random() - 0.5) * 34;
+    img.data[i + 1] = 128 + (Math.random() - 0.5) * 34;
+    img.data[i + 2] = 255; img.data[i + 3] = 255;
+  }
+  c.putImageData(img, 0, 0);
+}, false);
+grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
+grain.repeat.set(3, 3);
+
+const std = (o) => new THREE.MeshStandardMaterial(o);
+const mat = {
+  alu: std({ color: 0x7b7e85, metalness: 0.88, roughness: 0.42, normalMap: grain, normalScale: new THREE.Vector2(0.25, 0.25) }),
+  aluDark: std({ color: 0x55585f, metalness: 0.85, roughness: 0.4 }),
+  well: std({ color: 0x141518, metalness: 0.4, roughness: 0.62 }),
+  key: std({ color: 0x191a1e, metalness: 0.05, roughness: 0.58 }),
+  pad: new THREE.MeshPhysicalMaterial({ color: 0x72757c, metalness: 0.55, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
+  bezel: std({ color: 0x08090b, metalness: 0.1, roughness: 0.3 }),
+  black: std({ color: 0x0b0c0e, metalness: 0.3, roughness: 0.55 }),
+  pcb: std({ color: 0x1f5c45, metalness: 0.2, roughness: 0.6 }),
+  chip: std({ color: 0x1b1d22, metalness: 0.5, roughness: 0.35 }),
+  gold: std({ color: 0xc9a85c, metalness: 0.9, roughness: 0.35 }),
+  copper: std({ color: 0xc47a4a, metalness: 0.95, roughness: 0.3 }),
+  cell: std({ color: 0x3a3d46, metalness: 0.25, roughness: 0.55 })
+};
+
+/* ---------- Châssis (bac creux) ---------- */
+const base = new THREE.Group();
+laptop.add(base);
+add(base, slab(W, 0.05, D, 0.26, mat.alu), 0, -TOP + 0.025, 0);
+add(base, slab(W, 0.11, D, 0.26, mat.alu, 0.008, 0.09), 0, -TOP + 0.1, 0);
+[[-2.5, -1.6], [2.5, -1.6], [-2.5, 1.6], [2.5, 1.6]].forEach(([x, z]) =>
+  add(base, slab(0.55, 0.03, 0.22, 0.1, mat.black), x, -TOP - 0.012, z));
+for (let i = -10; i <= 10; i++) add(base, slab(0.05, 0.006, 0.32, 0.02, mat.black), i * 0.14, -TOP - 0.001, -1.55);
+// Ports sur les tranches
+[[-1, -1.25, 0.3], [-1, -0.8, 0.3], [-1, -0.38, 0.12], [1, -1.2, 0.42], [1, -0.65, 0.3]].forEach(([side, z, len]) =>
+  add(base, slab(0.016, 0.052, len, 0.007, mat.black, 0.004), side * (W / 2 + 0.001), 0, z));
+
+/* ---------- Dessus : clavier, haut-parleurs, trackpad ---------- */
+const deck = new THREE.Group();
+base.add(deck);
+const plate = add(deck, slab(W, 0.045, D, 0.26, mat.alu), 0, TOP - 0.0225, 0);
+
+const KB_W = 4.56, U = KB_W / 14.5, KB_X = -KB_W / 2, KB_Z = -1.62, KEY_H = 0.022;
+const letters = (s) => s.split(" ").map((l) => [l, 1]);
+const rows = [
+  [["esc", 1.5], ...letters("F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12"), ["⏻", 1]],
+  [...letters("@ & é \" ' ( § è ! ç à ) -"), ["⌫", 1.5]],
+  [["tab ⇥", 1.5], ...letters("A Z E R T Y U I O P ^ $"), ["↵", 1]],
+  [["verr. maj", 1.75], ...letters("Q S D F G H J K L M ù `"), ["", 0.75]],
+  [["⇧", 1.25], ...letters("< W X C V B N , ; : ="), ["⇧", 2.25]],
+  [["fn", 1], ["ctrl", 1], ["alt", 1], ["cmd", 1.25], ["", 5], ["cmd", 1.25], ["alt", 1], ["←", 1], ["↑↓", 1], ["→", 1]]
+];
+const keyboard = new THREE.Group();
+keyboard.name = "keyboard";
+deck.add(keyboard);
+const kbDepth = U * 5.6;
+add(keyboard, slab(KB_W + 0.1, 0.006, kbDepth + 0.1, 0.07, mat.well, 0.001), 0, TOP + 0.002, KB_Z + kbDepth / 2);
+const legends = [];
+let z = KB_Z;
+rows.forEach((row, r) => {
+  const rowD = r === 0 ? U * 0.6 : U;
+  let x = KB_X;
+  row.forEach(([label, units]) => {
+    const w = units * U, parts = label === "↑↓" ? ["↑", "↓"] : [label];
+    parts.forEach((text, i) => {
+      const d = rowD / parts.length;
+      const cx = x + w / 2, cz = z + d * i + d / 2;
+      add(keyboard, slab(w - 0.04, KEY_H, d - 0.035, 0.035, mat.key, 0.006), cx, TOP + KEY_H / 2, cz);
+      legends.push({ text, x: cx, z: cz, small: r === 0 || parts.length > 1 || text.length > 2 });
+    });
+    x += w;
+  });
+  z += rowD;
+});
+const PX = 440;
+const legendTex = canvasTexture(Math.round(KB_W * PX), Math.round(kbDepth * PX), (c) => {
+  c.fillStyle = "#e8ebef"; c.textAlign = "center"; c.textBaseline = "middle";
+  legends.forEach((k) => {
+    c.font = `${k.small ? 38 : 58}px "DM Sans", Arial, sans-serif`;
+    c.fillText(k.text, (k.x - KB_X) * PX, (k.z - KB_Z) * PX);
+  });
+});
+const legendMat = new THREE.MeshBasicMaterial({ map: legendTex, transparent: true, depthWrite: false, toneMapped: false });
+add(keyboard, flat(KB_W, kbDepth, legendMat), 0, TOP + KEY_H + 0.0015, KB_Z + kbDepth / 2);
+
+const grille = canvasTexture(128, 640, (c, w, h) => {
+  c.fillStyle = "#17181b";
+  for (let y = 8; y < h; y += 16) for (let x = 8 + ((y / 16) % 2) * 8; x < w - 4; x += 16) {
+    c.beginPath(); c.arc(x, y, 3.6, 0, 7); c.fill();
+  }
+});
+const grilleMat = new THREE.MeshBasicMaterial({ map: grille, transparent: true, depthWrite: false });
+[-1, 1].forEach((s) => add(deck, flat(0.34, kbDepth, grilleMat), s * 2.66, TOP + 0.002, KB_Z + kbDepth / 2));
+
+const trackpad = new THREE.Group();
+deck.add(trackpad);
+add(trackpad, slab(2.46, 0.004, 1.5, 0.1, mat.aluDark, 0.001), 0, TOP + 0.001, 0.98);
+add(trackpad, slab(2.42, 0.006, 1.46, 0.085, mat.pad, 0.002), 0, TOP + 0.004, 0.98);
+add(deck, slab(0.8, 0.004, 0.07, 0.03, mat.black, 0.001), 0, TOP + 0.001, D / 2 - 0.07);
+
+/* ---------- Intérieur illustratif ---------- */
+const inside = new THREE.Group();
+inside.visible = false;
+base.add(inside);
+const floor = -TOP + 0.05;
+const parts = {};
+const part = (name) => { const g = new THREE.Group(); g.name = name; inside.add(g); parts[name] = g; return g; };
+const own = (m) => m.clone();
+const board = part("board");
+add(board, slab(4.5, 0.02, 1.62, 0.08, own(mat.pcb)), 0, floor + 0.012, -0.95);
+for (let i = 0; i < 46; i++) add(board, slab(0.07, 0.022, 0.05, 0.01, mat.chip), -2.05 + (i % 23) * 0.185, floor + 0.033, i < 23 ? -1.68 : -0.23);
+const cpu = part("processor");
+add(cpu, slab(0.66, 0.03, 0.66, 0.04, own(mat.gold)), 0, floor + 0.038, -1.0);
+add(cpu, slab(0.46, 0.025, 0.46, 0.03, own(mat.chip)), 0, floor + 0.066, -1.0);
+const ram = part("ram");
+[-0.3, 0.3].forEach((dz) => add(ram, slab(0.3, 0.05, 0.45, 0.02, own(mat.chip)), 0.66, floor + 0.047, -1.0 + dz));
+const ssd = part("ssd");
+add(ssd, slab(0.5, 0.02, 1.0, 0.02, std({ color: 0x24407a, roughness: 0.5 })), 1.3, floor + 0.033, -0.92);
+[-1.2, -0.85, -0.55].forEach((pz) => add(ssd, slab(0.34, 0.035, 0.24, 0.02, own(mat.chip)), 1.3, floor + 0.06, pz));
+const cooling = part("cooling");
+[-2.05, 2.15].forEach((x) => {
+  add(cooling, new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.075, 40), own(mat.black)), x, floor + 0.06, -1.15);
+  for (let i = 0; i < 17; i++) {
+    const a = (i / 17) * Math.PI * 2;
+    const blade = add(cooling, slab(0.3, 0.014, 0.035, 0.005, mat.aluDark), x + Math.cos(a) * 0.27, floor + 0.105, -1.15 + Math.sin(a) * 0.27);
+    blade.rotation.y = -a - 0.35;
+  }
+  add(cooling, new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.09, 24), mat.aluDark), x, floor + 0.07, -1.15);
+});
+[-1.5, -1.38].forEach((pz, i) => {
+  const path = new THREE.CatmullRomCurve3([[-1.75, pz], [-0.5, pz], [0, -1.0 - i * 0.14], [0.5, pz], [1.75, pz]].map(([x, zz]) => new THREE.Vector3(x, floor + 0.108, zz)));
+  add(cooling, new THREE.Mesh(new THREE.TubeGeometry(path, 60, 0.026, 10), own(mat.copper)), 0, 0, 0);
+});
+const battery = part("battery");
+[[-2.12, 1.15, 1.6], [-0.9, 1.15, 1.6], [0.32, 1.15, 1.6], [1.54, 1.15, 1.6], [2.5, 0.55, 1.6]].forEach(([x, w, d]) =>
+  add(battery, slab(w, 0.085, d, 0.12, own(mat.cell)), x, floor + 0.045, 0.9));
+
+/* ---------- Charnière et écran ---------- */
+[-1.9, 1.9].forEach((x) => {
+  const barrel = add(base, new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.9, 24), mat.aluDark), x, TOP + 0.012, HINGE_Z);
+  barrel.rotation.z = Math.PI / 2;
+});
+const lid = new THREE.Group();
+lid.position.set(0, TOP + LID_T / 2 + GAP, HINGE_Z);
+lid.rotation.x = CLOSED;
+laptop.add(lid);
+const shell = slab(W, LID_T, LID_D, 0.24, mat.alu, 0.022);
+shell.rotation.x = Math.PI / 2;
+add(lid, shell, 0, LID_D / 2, 0);
+const faceZ = LID_T / 2;
+const bezel = new THREE.Mesh(new THREE.ShapeGeometry(roundedShape(W - 0.1, LID_D - 0.1, 0.19), 10), mat.bezel);
+add(lid, bezel, 0, LID_D / 2, faceZ + 0.001);
+
+const SCR_W = 5.7, SCR_H = 3.64;
+const screenCanvas = document.createElement("canvas");
+screenCanvas.width = 1440; screenCanvas.height = Math.round(1440 * SCR_H / SCR_W);
+const screenTex = new THREE.CanvasTexture(screenCanvas);
+screenTex.colorSpace = THREE.SRGBColorSpace;
+screenTex.anisotropy = renderer ? renderer.capabilities.getMaxAnisotropy() : 1;
+const screenOff = new THREE.MeshPhysicalMaterial({ color: 0x05070a, roughness: 0.14, metalness: 0.1, clearcoat: 1, envMapIntensity: 0.35 });
+const screenOn = new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false });
+const screen = add(lid, new THREE.Mesh(new THREE.PlaneGeometry(SCR_W, SCR_H), screenOff), 0, LID_D / 2 + 0.03, faceZ + 0.003);
+add(lid, new THREE.Mesh(new THREE.CircleGeometry(0.022, 20), std({ color: 0x1d3448, roughness: 0.15, metalness: 0.6 })), 0, LID_D - 0.09, faceZ + 0.003);
+
+/* ---------- Lumière, reflets, ombres ---------- */
+if (renderer) {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.75;
+}
+const sun = new THREE.DirectionalLight(0xfff4e8, 1.7);
+sun.position.set(-3.5, 7, 4);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.radius = 4;
+sun.shadow.bias = -0.0003;
+sun.shadow.normalBias = 0.015;
+Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 6, bottom: -5 });
+scene.add(sun);
+const rim = new THREE.DirectionalLight(0xbcd0ff, 0.9);
+rim.position.set(5, 3, -5);
+scene.add(rim);
+const floorY = -TOP - 0.03;
+const contact = canvasTexture(256, 256, (c) => {
+  c.filter = "blur(18px)"; c.fillStyle = "rgba(60,38,28,.5)";
+  c.beginPath(); c.roundRect(34, 52, 188, 152, 22); c.fill();
+});
+add(scene, flat(W * 1.3, D * 1.45, new THREE.MeshBasicMaterial({ map: contact, transparent: true, depthWrite: false })), 0, floorY - 0.002, 0);
+const ground = add(scene, flat(30, 30, new THREE.ShadowMaterial({ color: 0x4a2f22, opacity: 0.16 })), 0, floorY, 0);
+ground.receiveShadow = true;
 
-  const laptop = new THREE.Group();
-  laptop.rotation.set(-0.08, 0.38, 0);
-  scene.add(laptop);
+/* ---------- Cadrage automatique ---------- */
+let lidAngle = CLOSED, explode = 0, yaw = view.yaw, pitch = view.pitch, zoom = 1, distance = 12;
+const center = new THREE.Vector3();
+const framed = new THREE.Vector3();
+const framing = { points: [] };
 
-  const brushedCanvas = document.createElement("canvas");
-  brushedCanvas.width = 256;
-  brushedCanvas.height = 256;
-  const brushedContext = brushedCanvas.getContext("2d");
-  const brushedGradient = brushedContext.createLinearGradient(0, 0, 256, 256);
-  brushedGradient.addColorStop(0, "#e1e3e5");
-  brushedGradient.addColorStop(0.48, "#adb2b7");
-  brushedGradient.addColorStop(1, "#d7dadd");
-  brushedContext.fillStyle = brushedGradient;
-  brushedContext.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 420; i++) {
-    const y = Math.random() * 256;
-    brushedContext.fillStyle = `rgba(255,255,255,${Math.random() * 0.035})`;
-    brushedContext.fillRect(0, y, 256, 0.55);
+// Coins du portable dans sa position finale : la caméra recule assez pour tous les montrer
+// Le dessus coulisse sur le côté (écran large) ou vers l'avant (écran étroit)
+const deckOffset = () => (camera.aspect > 1.5 ? [W + 0.35, 0] : [0, D + 0.35]);
+
+function corners() {
+  const points = [];
+  const angle = state.open ? OPENED : CLOSED;
+  const [dx, dz] = state.components ? deckOffset() : [0, 0];
+  for (const x of [-W / 2, W / 2]) {
+    for (const zz of [-D / 2, D / 2]) {
+      points.push(new THREE.Vector3(x, -TOP - 0.04, zz), new THREE.Vector3(x, TOP + KEY_H, zz));
+      if (state.components) points.push(new THREE.Vector3(x + dx, TOP + KEY_H, zz + dz));
+    }
+    for (const y of [0, LID_D]) for (const t of [-faceZ, faceZ]) {
+      points.push(new THREE.Vector3(x, y, t).applyEuler(new THREE.Euler(angle, 0, 0)).add(lid.position));
+    }
   }
-  const brushedTexture = new THREE.CanvasTexture(brushedCanvas);
-  brushedTexture.wrapS = brushedTexture.wrapT = THREE.RepeatWrapping;
-  brushedTexture.repeat.set(4, 3);
-  brushedTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return points;
+}
 
-  const materials = {
-    body: new THREE.MeshPhysicalMaterial({
-      color: 0xbec3c7, metalness: 0.92, roughness: 0.23,
-      clearcoat: 0.18, clearcoatRoughness: 0.38, map: brushedTexture
-    }),
-    edge: new THREE.MeshStandardMaterial({
-      color: 0x8d949a, metalness: 0.96, roughness: 0.18, map: brushedTexture
-    }),
-    key: new THREE.MeshPhysicalMaterial({
-      color: 0x202327, metalness: 0.12, roughness: 0.38, clearcoat: 0.18
-    }),
-    keyText: new THREE.MeshStandardMaterial({ color: 0xe9ece8, roughness: 0.3 }),
-    trackpad: new THREE.MeshPhysicalMaterial({
-      color: 0xaeb4b8, metalness: 0.56, roughness: 0.18, clearcoat: 0.7
-    }),
-    glass: new THREE.MeshPhysicalMaterial({
-      color: 0x070b10, metalness: 0.2, roughness: 0.1,
-      clearcoat: 1, clearcoatRoughness: 0.08, emissive: 0x06101a,
-      emissiveIntensity: 0
-    }),
-    speaker: new THREE.MeshStandardMaterial({ color: 0x777d82, metalness: 0.7, roughness: 0.38 }),
-    rubber: new THREE.MeshStandardMaterial({ color: 0x222327, roughness: 0.7 }),
-    port: new THREE.MeshStandardMaterial({ color: 0x17191b, metalness: 0.88, roughness: 0.2 })
-  };
-
-  const base = new THREE.Group();
-  laptop.add(base);
-
-  const lower = new THREE.Mesh(new RoundedBoxGeometry(5.82, 0.28, 3.82, 5, 0.12), materials.body);
-  lower.position.y = 0;
-  lower.castShadow = lower.receiveShadow = true;
-  base.add(lower);
-
-  const lip = new THREE.Mesh(new RoundedBoxGeometry(5.74, 0.06, 3.74, 4, 0.08), materials.edge);
-  lip.position.y = -0.16;
-  lip.castShadow = true;
-  base.add(lip);
-
-  const keyboardPlate = new THREE.Mesh(new RoundedBoxGeometry(5.18, 0.09, 2.72, 3, 0.05), materials.edge);
-  keyboardPlate.position.set(0, 0.18, -0.24);
-  keyboardPlate.castShadow = true;
-  base.add(keyboardPlate);
-
-  const keyRows = [
-    ["esc", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "⏏"],
-    ["&", "é", "\"", "'", "(", "-", "è", "_", "ç", "à", ")", "=", "⌫"],
-    ["tab", "A", "Z", "E", "R", "T", "Y", "U", "I", "O", "P", "^", "$"],
-    ["caps", "Q", "S", "D", "F", "G", "H", "J", "K", "L", "M", "ù", "enter"],
-    ["shift", "W", "X", "C", "V", "B", "N", ",", ";", ":", "!", "shift"],
-    ["fn", "ctrl", "alt", "cmd", "     ", "alt", "←", "↑", "↓", "→"]
-  ];
-  const keyboard = new THREE.Group();
-  keyboard.position.set(-2.35, 0.265, -1.30);
-  base.add(keyboard);
-
-  function makeTextSprite(text) {
-    const textCanvas = document.createElement("canvas");
-    textCanvas.width = 128;
-    textCanvas.height = 64;
-    const context = textCanvas.getContext("2d");
-    context.clearRect(0, 0, 128, 64);
-    context.fillStyle = "#dfe4e7";
-    context.font = "28px Arial";
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillText(text, 64, 34);
-    const texture = new THREE.CanvasTexture(textCanvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    return new THREE.Mesh(
-      new THREE.PlaneGeometry(text === "     " ? 0.72 : 0.20, 0.10),
-      new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false })
-    );
+function fit() {
+  framing.points = corners();
+  const box = new THREE.Box3().setFromPoints(framing.points);
+  box.getCenter(center);
+  const dir = new THREE.Vector3(Math.sin(view.yaw) * Math.cos(view.pitch), Math.sin(view.pitch), Math.cos(view.yaw) * Math.cos(view.pitch));
+  const forward = dir.clone().negate();
+  const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+  const up = new THREE.Vector3().crossVectors(right, forward);
+  const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (state.components ? 0.82 : 0.86);
+  const tanH = tanV * camera.aspect;
+  let need = 0;
+  for (const p of framing.points) {
+    const v = p.clone().sub(center);
+    const along = v.dot(forward);
+    need = Math.max(need, Math.abs(v.dot(right)) / tanH - along, Math.abs(v.dot(up)) / tanV - along);
   }
+  return need;
+}
 
-  keyRows.forEach((row, rowIndex) => {
-    row.forEach((label, columnIndex) => {
-      let width = 0.30;
-      if (rowIndex === 0) width = 0.285;
-      if (label === "tab" || label === "caps") width = 0.44;
-      if (label === "shift") width = columnIndex === 0 ? 0.50 : 0.38;
-      if (label === "enter") width = 0.46;
-      if (label === "     ") width = 1.12;
-      if (label === "cmd") width = 0.36;
-      const key = new THREE.Mesh(new RoundedBoxGeometry(width, 0.055, 0.26, 3, 0.035), materials.key);
-      const rowWidth = row.reduce((sum, item) => {
-        if (item === "tab" || item === "caps") return sum + 0.44;
-        if (item === "shift") return sum + (row.indexOf(item) === 0 ? 0.50 : 0.38);
-        if (item === "enter") return sum + 0.46;
-        if (item === "     ") return sum + 1.12;
-        if (item === "cmd") return sum + 0.36;
-        return sum + (rowIndex === 0 ? 0.285 : 0.30);
-      }, 0);
-      const start = 0.58 - rowWidth * 0.5;
-      let offset = start;
-      for (let i = 0; i < columnIndex; i++) {
-        const item = row[i];
-        if (item === "tab" || item === "caps") offset += 0.44 + 0.035;
-        else if (item === "shift") offset += (i === 0 ? 0.50 : 0.38) + 0.035;
-        else if (item === "enter") offset += 0.46 + 0.035;
-        else if (item === "     ") offset += 1.12 + 0.035;
-        else if (item === "cmd") offset += 0.36 + 0.035;
-        else offset += (rowIndex === 0 ? 0.285 : 0.30) + 0.035;
-      }
-      key.position.set(offset + width * 0.5, 0, rowIndex * 0.31);
-      key.castShadow = true;
-      keyboard.add(key);
+/* ---------- Commandes ---------- */
+function label(id, icon, text) {
+  $(id).innerHTML = `<i class="fa-solid fa-${icon}" aria-hidden="true"></i><span>${text}</span>`;
+}
+function refresh() {
+  label("openButton", "laptop", state.open ? "Fermer" : "Ouvrir");
+  label("powerButton", "power-off", state.power ? "Éteindre" : "Allumer");
+  label("desktopButton", state.desktop ? "cube" : "window-maximize", state.desktop ? "Vue 3D" : "Bureau");
+  $("rotateButton").setAttribute("aria-pressed", String(state.auto));
+  $("componentsButton").setAttribute("aria-pressed", String(state.components));
+  $("laptopStatus").textContent = state.desktop ? "MODE BUREAU" : state.components ? "COMPOSANTS" : "MODE 3D";
+  stage.classList.toggle("is-desktop", state.desktop);
+  $("macDesktop").hidden = !state.desktop;
+  $("laptopHint").hidden = state.desktop;
+  $("componentAnnotations").hidden = !state.components || state.desktop;
+  if (!state.components) hideCard();
+  screen.material = state.power ? screenOn : screenOff;
+  screenDirty = true;
+}
+function setAuto(on) { state.auto = on; desktop.setAuto(on); refresh(); }
+function setComponents(on) {
+  state.components = on;
+  if (on) {
+    state.desktop = false; state.open = true;
+    view.pitch = 0.95; view.yaw = -0.12; view.zoom = 1;
+  } else view.pitch = HOME.pitch;
+  refresh();
+}
+function setDesktop(on) {
+  if (on) { if (state.components) setComponents(false); state.open = state.power = true; }
+  state.desktop = on;
+  refresh();
+  if (on) desktop.layout();
+}
 
-      if (label !== "     " && label !== "tab" && label !== "caps" && label !== "shift" && label !== "enter" && label !== "cmd" && label !== "alt" && label !== "ctrl" && label !== "fn") {
-        const engraving = makeTextSprite(label);
-        engraving.position.set(key.position.x, 0.031, key.position.z + 0.01);
-        engraving.rotation.x = -Math.PI / 2;
-        keyboard.add(engraving);
-      }
+const actions = {
+  rotateLeftButton() { view.yaw -= Math.PI / 4; },
+  rotateRightButton() { view.yaw += Math.PI / 4; },
+  rotateButton() { setAuto(!state.auto); },
+  openButton() {
+    state.open = !state.open;
+    if (!state.open) { state.desktop = false; state.components = false; view.pitch = HOME.pitch; }
+    refresh();
+  },
+  powerButton() {
+    state.power = !state.power;
+    if (state.power) state.open = true; else state.desktop = false;
+    refresh();
+  },
+  desktopButton() { setDesktop(!state.desktop); },
+  componentsButton() { setComponents(!state.components); },
+  fullscreenButton() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (card.requestFullscreen) card.requestFullscreen().catch(() => card.classList.toggle("is-fullscreen"));
+    else card.classList.toggle("is-fullscreen");
+  },
+  resetButton() {
+    Object.assign(state, { open: false, power: false, desktop: false, components: false, auto: false });
+    view.yaw = HOME.yaw + Math.round((view.yaw - HOME.yaw) / (Math.PI * 2)) * Math.PI * 2;
+    view.pitch = HOME.pitch; view.zoom = 1;
+    desktop.closeAll(); desktop.setAuto(false); refresh();
+  }
+};
+Object.entries(actions).forEach(([id, fn]) => $(id).addEventListener("click", fn));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") card.classList.remove("is-fullscreen"); });
+
+/* ---------- Souris et tactile ---------- */
+const pointers = new Map();
+let pinch = 0;
+const clampZoom = (v) => THREE.MathUtils.clamp(v, 0.75, 1.5);
+canvas.addEventListener("pointerdown", (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, e);
+});
+canvas.addEventListener("pointermove", (e) => {
+  const prev = pointers.get(e.pointerId);
+  if (!prev) return;
+  pointers.set(e.pointerId, e);
+  if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    if (pinch) view.zoom = clampZoom(view.zoom * pinch / d);
+    pinch = d;
+  } else {
+    view.yaw -= (e.clientX - prev.clientX) * 0.01;
+    view.pitch = THREE.MathUtils.clamp(view.pitch + (e.clientY - prev.clientY) * 0.007, 0.06, 1.5);
+  }
+});
+["pointerup", "pointercancel"].forEach((type) => canvas.addEventListener(type, (e) => { pointers.delete(e.pointerId); pinch = 0; }));
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  view.zoom = clampZoom(view.zoom * Math.exp(e.deltaY * 0.001));
+}, { passive: false });
+
+/* ---------- Fiches et étiquettes des composants ---------- */
+const info = {
+  processor: ["Processeur", "Exécute les instructions du système et des applications."],
+  ram: ["RAM", "Mémoire vive : données des programmes en cours. Elle est effacée à l'extinction."],
+  ssd: ["SSD", "Stockage non volatile et rapide du système, des applications et des fichiers."],
+  battery: ["Batterie", "Éléments lithium-polymère qui alimentent la machine hors secteur."],
+  board: ["Carte mère", "Circuit imprimé qui relie le processeur, la mémoire, le stockage et les ports."],
+  cooling: ["Refroidissement", "Les caloducs transportent la chaleur du processeur vers les ventilateurs."],
+  screen: ["Écran", "Dalle qui affiche l'image, reliée à la carte mère par une nappe passant par la charnière."],
+  keyboard: ["Clavier", "Disposition AZERTY française. Périphérique d'entrée relié à la carte mère."],
+  trackpad: ["Trackpad", "Surface tactile en verre pour le pointeur et les gestes."]
+};
+const anchors = {
+  processor: [base, 0, floor + 0.09, -1.0], ram: [base, 0.66, floor + 0.08, -0.7], ssd: [base, 1.3, floor + 0.08, -0.6],
+  battery: [base, -0.9, floor + 0.1, 1.0], board: [base, -1.1, floor + 0.04, -0.45], cooling: [base, -2.05, floor + 0.12, -1.15],
+  screen: [lid, 0, LID_D * 0.6, faceZ], keyboard: [deck, -1.5, TOP + KEY_H, -1.1], trackpad: [deck, 0.7, TOP, 1.0]
+};
+const meshesOf = { processor: cpu, ram, ssd, battery, board, cooling };
+function hideCard() {
+  $("componentCard").hidden = true;
+  highlight(null);
+  document.querySelectorAll("[data-component]").forEach((b) => b.classList.remove("is-active"));
+}
+function highlight(name) {
+  Object.entries(meshesOf).forEach(([key, group]) => group.traverse((o) => {
+    if (o.isMesh && o.material.emissive) o.material.emissive.setHex(key === name ? 0x5a2008 : 0x000000);
+  }));
+}
+document.querySelectorAll("[data-component]").forEach((button) => button.addEventListener("click", () => {
+  hideCard();
+  const key = button.dataset.component;
+  button.classList.add("is-active");
+  highlight(key);
+  $("componentCardTitle").textContent = info[key][0];
+  $("componentCardText").textContent = `${info[key][1]} (Représentation illustrative.)`;
+  $("componentCard").hidden = false;
+}));
+$("closeComponentCard").addEventListener("click", hideCard);
+
+const svg = $("componentLeaders");
+function placeLabels() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  const items = Object.entries(anchors).map(([key, [parent, x, y, zz]]) => {
+    const p = parent.localToWorld(new THREE.Vector3(x, y, zz)).project(camera);
+    return { el: document.querySelector(`[data-component="${key}"]`), x: (p.x + 1) * w / 2, y: (1 - p.y) * h / 2 };
+  });
+  // Étiquettes rangées en deux colonnes, sans chevauchement
+  items.sort((a, b) => a.x - b.x);
+  let lines = "";
+  [items.slice(0, 5), items.slice(5)].forEach((column, side) => {
+    column.sort((a, b) => a.y - b.y);
+    let last = 0;
+    column.forEach((item, i) => {
+      const half = item.el.offsetWidth / 2;
+      const lx = side ? w - half - 8 : half + 8;
+      const ly = Math.max(last + 34, THREE.MathUtils.clamp(item.y, 30, h - 40 - (column.length - 1 - i) * 34));
+      last = ly;
+      item.el.style.left = `${lx}px`;
+      item.el.style.top = `${ly}px`;
+      lines += `<line x1="${side ? lx - half : lx + half}" y1="${ly}" x2="${item.x}" y2="${item.y}"/><circle cx="${item.x}" cy="${item.y}" r="3"/>`;
     });
   });
+  svg.innerHTML = lines;
+}
 
-  const trackpad = new THREE.Mesh(new RoundedBoxGeometry(1.72, 0.055, 0.98, 5, 0.08), materials.trackpad);
-  trackpad.position.set(0, 0.255, 0.91);
-  trackpad.castShadow = true;
-  base.add(trackpad);
+/* ---------- Boucle de rendu ---------- */
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+}
 
-  [-2.35, -0.88, 0.88, 2.35].forEach((x) => {
-    const grille = new THREE.Mesh(new RoundedBoxGeometry(0.78, 0.025, 0.18, 3, 0.03), materials.speaker);
-    grille.position.set(x, 0.205, 1.64);
-    grille.castShadow = true;
-    base.add(grille);
-  });
-
-  [-2.35, 2.35].forEach((x) => {
-    const foot = new THREE.Mesh(new RoundedBoxGeometry(0.52, 0.06, 0.28, 3, 0.025), materials.rubber);
-    foot.position.set(x, -0.21, 1.42);
-    base.add(foot);
-  });
-
-  const ports = [
-    [-2.15, "usb"], [-1.66, "usb"], [1.58, "usb"], [2.08, "usb"],
-    [0.92, "hdmi"], [-0.92, "audio"]
-  ];
-  ports.forEach(([x, type]) => {
-    const port = new THREE.Mesh(
-      type === "hdmi" ? new RoundedBoxGeometry(0.48, 0.11, 0.035, 3, 0.02) : new RoundedBoxGeometry(type === "audio" ? 0.16 : 0.26, 0.11, 0.035, 3, 0.02),
-      materials.port
-    );
-    port.position.set(x, -0.02, -1.915);
-    base.add(port);
-  });
-
-  const hinge = new THREE.Group();
-  hinge.position.set(0, 0.16, -1.66);
-  base.add(hinge);
-  [-2.25, -1.05, 1.05, 2.25].forEach((x) => {
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.42, 24), materials.edge);
-    barrel.rotation.z = Math.PI / 2;
-    barrel.position.set(x, 0.04, 0);
-    hinge.add(barrel);
-  });
-
-  const lid = new THREE.Group();
-  hinge.add(lid);
-
-  const frame = new THREE.Mesh(new RoundedBoxGeometry(5.72, 3.72, 0.17, 5, 0.16), materials.body);
-  frame.position.set(0, 1.82, 0);
-  frame.castShadow = true;
-  lid.add(frame);
-
-  const bezel = new THREE.Mesh(new RoundedBoxGeometry(5.36, 3.38, 0.022, 4, 0.08), new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.12 }));
-  bezel.position.set(0, 1.82, 0.096);
-  lid.add(bezel);
-
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(5.02, 3.03), materials.glass);
-  screen.position.set(0, 1.79, 0.112);
-  lid.add(screen);
-
-  const notch = new THREE.Mesh(new RoundedBoxGeometry(0.82, 0.16, 0.025, 3, 0.05), new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.12 }));
-  notch.position.set(0, 3.42, 0.12);
-  lid.add(notch);
-  const webcam = new THREE.Mesh(new THREE.CircleGeometry(0.035, 16), new THREE.MeshBasicMaterial({ color: 0x2d4859 }));
-  webcam.position.set(0, 3.42, 0.14);
-  lid.add(webcam);
-
-  scene.add(new THREE.HemisphereLight(0xf8f5ed, 0x343741, 2.2));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 3.2);
-  keyLight.position.set(5, 7, 6);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
-  keyLight.shadow.camera.left = -5;
-  keyLight.shadow.camera.right = 5;
-  keyLight.shadow.camera.top = 5;
-  keyLight.shadow.camera.bottom = -5;
-  scene.add(keyLight);
-  const rimLight = new THREE.PointLight(0xff9a78, 1.2, 15);
-  rimLight.position.set(-4, 3, -3);
-  scene.add(rimLight);
-  const fillLight = new THREE.PointLight(0x9fb8ff, 0.9, 12);
-  fillLight.position.set(4, 1.5, 4);
-  scene.add(fillLight);
-
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(13, 9), new THREE.ShadowMaterial({ color: 0x3d2b24, opacity: 0.18 }));
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.40;
-  ground.receiveShadow = true;
-  scene.add(ground);
-
-  let targetRotY = 0.38;
-  let targetRotX = -0.08;
-  let targetZoom = 8.8;
-  let targetLid = -Math.PI / 2;
-  let autoRotate = false;
-  let opened = false;
-  let powered = false;
-  let dragging = false;
-  let lastX = 0;
-  let lastY = 0;
-  let desktopMode = false;
-  let componentsMode = false;
-  let animationSpeed = 0.08;
-
-  function setPower(next) {
-    powered = next;
-    materials.glass.emissiveIntensity = powered ? 0.48 : 0;
-    screen.visible = true;
-    document.getElementById("powerButton").innerHTML = powered
-      ? '<i class="fa-solid fa-power-off"></i> Éteindre'
-      : '<i class="fa-solid fa-power-off"></i> Allumer';
-  }
-
-  function setOpen(next) {
-    opened = next;
-    targetLid = opened ? -0.10 : -Math.PI / 2;
-    document.getElementById("openButton").innerHTML = opened
-      ? '<i class="fa-solid fa-laptop"></i> Fermer'
-      : '<i class="fa-solid fa-laptop"></i> Ouvrir';
-  }
-
-  function resetView() {
-    targetRotY = 0.38;
-    targetRotX = -0.08;
-    targetZoom = 8.8;
-    autoRotate = false;
-    setOpen(false);
-    setPower(false);
-    setDesktop(false);
-    setComponents(false);
-    updateAutoButton();
-  }
-
-  function updateAutoButton() {
-    const button = document.getElementById("rotateButton");
-    if (!button) return;
-    button.classList.toggle("is-active", autoRotate);
-  }
-
-  function setDesktop(next) {
-    desktopMode = next;
-    stage.classList.toggle("is-desktop", next);
-    document.getElementById("laptopStatus").textContent = next ? "MODE BUREAU" : "MODE 3D";
-    document.getElementById("desktopButton").innerHTML = next
-      ? '<i class="fa-solid fa-cube"></i> Vue 3D'
-      : '<i class="fa-solid fa-window-maximize"></i> Bureau';
-  }
-
-  function setComponents(next) {
-    componentsMode = next;
-    const annotations = document.getElementById("componentAnnotations");
-    annotations.classList.toggle("is-visible", next);
-    annotations.setAttribute("aria-hidden", String(!next));
-    document.getElementById("componentsButton").classList.toggle("is-active", next);
-  }
-
-  document.getElementById("rotateLeftButton")?.addEventListener("click", () => { targetRotY -= Math.PI / 4; });
-  document.getElementById("rotateRightButton")?.addEventListener("click", () => { targetRotY += Math.PI / 4; });
-  document.getElementById("rotateButton")?.addEventListener("click", () => { autoRotate = !autoRotate; updateAutoButton(); });
-  document.getElementById("openButton")?.addEventListener("click", () => setOpen(!opened));
-  document.getElementById("powerButton")?.addEventListener("click", () => {
-    if (!powered) setOpen(true);
-    setPower(!powered);
-  });
-  document.getElementById("resetButton")?.addEventListener("click", resetView);
-  document.getElementById("desktopButton")?.addEventListener("click", () => setDesktop(!desktopMode));
-  document.getElementById("componentsButton")?.addEventListener("click", () => setComponents(!componentsMode));
-  document.getElementById("fullscreenButton")?.addEventListener("click", () => {
-    const card = document.querySelector(".laptop-3d-card");
-    if (!document.fullscreenElement) card?.requestFullscreen?.();
-    else document.exitFullscreen?.();
-  });
-  document.addEventListener("fullscreenchange", () => document.querySelector(".laptop-3d-card")?.classList.toggle("is-fullscreen", Boolean(document.fullscreenElement)));
-
-  stage.addEventListener("pointerdown", (event) => {
-    if (desktopMode) return;
-    dragging = true;
-    lastX = event.clientX;
-    lastY = event.clientY;
-    stage.classList.add("is-dragging");
-    stage.setPointerCapture?.(event.pointerId);
-  });
-  stage.addEventListener("pointermove", (event) => {
-    if (!dragging || desktopMode) return;
-    targetRotY += (event.clientX - lastX) * 0.012;
-    targetRotX = THREE.MathUtils.clamp(targetRotX + (event.clientY - lastY) * 0.008, -0.55, 0.45);
-    lastX = event.clientX;
-    lastY = event.clientY;
-  });
-  const stopDrag = () => { dragging = false; stage.classList.remove("is-dragging"); };
-  stage.addEventListener("pointerup", stopDrag);
-  stage.addEventListener("pointercancel", stopDrag);
-  stage.addEventListener("pointerleave", stopDrag);
-  stage.addEventListener("wheel", (event) => {
-    if (desktopMode) return;
-    event.preventDefault();
-    targetZoom = THREE.MathUtils.clamp(targetZoom + event.deltaY * 0.006, 5.8, 11);
-  }, { passive: false });
-
-  function resize() {
-    const width = stage.clientWidth;
-    const height = stage.clientHeight;
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    renderer.setSize(width, height, false);
-  }
-  window.addEventListener("resize", resize);
-
+if (renderer) {
+  new ResizeObserver(resize).observe(stage);
   let visible = true;
-  const observer = new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; });
-  observer.observe(stage);
-
-  const clock = new THREE.Clock();
-  function animate() {
-    requestAnimationFrame(animate);
-    if (!visible) return;
-    const elapsed = clock.getElapsedTime();
-    if (autoRotate && !dragging) targetRotY += 0.004 * animationSpeed;
-    laptop.rotation.y += (targetRotY - laptop.rotation.y) * animationSpeed;
-    laptop.rotation.x += (targetRotX - laptop.rotation.x) * animationSpeed;
-    lid.rotation.x += (targetLid - lid.rotation.x) * animationSpeed;
-    camera.position.z += (targetZoom - camera.position.z) * animationSpeed;
-    camera.lookAt(0, 0.9, 0);
-    rimLight.intensity = 1.15 + Math.sin(elapsed * 0.7) * 0.08;
-    renderer.render(scene, camera);
-  }
-
+  new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(stage);
   resize();
-  loading?.classList.add("is-hidden");
-  setOpen(false);
-  setPower(false);
-  animate();
-}
-
-// Bureau HTML : applications, fenêtres déplaçables et bureaux agrandissables
-const desktop = document.getElementById("macDesktop");
-const menuClock = document.getElementById("macMenuClock");
-function updateClock() {
-  if (menuClock) menuClock.textContent = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(new Date());
-}
-updateClock();
-setInterval(updateClock, 30000);
-
-function openApp(name) {
-  const windowElement = document.querySelector(`[data-window="${name}"]`);
-  if (!windowElement) return;
-  windowElement.classList.remove("is-minimized");
-  windowElement.classList.add("is-open");
-  windowElement.style.zIndex = String(20 + Date.now() % 100);
-}
-document.querySelectorAll("[data-app]").forEach((button) => {
-  button.addEventListener("click", () => openApp(button.dataset.app));
-});
-
-document.querySelectorAll(".desktop-window").forEach((windowElement) => {
-  const titlebar = windowElement.querySelector(".window-titlebar");
-  let draggingWindow = false;
-  let offsetX = 0;
-  let offsetY = 0;
-  titlebar.addEventListener("pointerdown", (event) => {
-    if (event.target.closest("button")) return;
-    draggingWindow = true;
-    const rect = windowElement.getBoundingClientRect();
-    offsetX = event.clientX - rect.left;
-    offsetY = event.clientY - rect.top;
-    titlebar.setPointerCapture?.(event.pointerId);
+  distance = fit(); framed.copy(center);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const timer = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = Math.min(timer.getDelta(), 0.1);
+    if (!visible || state.desktop) return;
+    const k = reduced ? 1 : 1 - Math.exp(-dt * 6 * state.speed);
+    if (state.auto && !pointers.size) view.yaw += dt * 0.35 * state.speed;
+    // Le capot attend que le dessus soit revenu avant de se fermer (aucune collision)
+    const lidTarget = state.open || explode > 0.03 ? OPENED : CLOSED;
+    lidAngle += (lidTarget - lidAngle) * k;
+    lid.rotation.x = lidAngle;
+    // Le dessus ne se soulève qu'une fois le capot ouvert, pour éviter toute collision
+    const explodeTarget = state.components && lidAngle < 0.2 ? 1 : 0;
+    explode += (explodeTarget - explode) * k;
+    const [dx, dz] = deckOffset();
+    deck.position.set(dx * explode, Math.sin(Math.PI * explode) * 0.7 - 0.15 * explode, dz * explode);
+    inside.visible = explode > 0.02;
+    yaw += (view.yaw - yaw) * k;
+    pitch += (view.pitch - pitch) * k;
+    zoom += (view.zoom - zoom) * k;
+    const need = fit();
+    distance += (need - distance) * k;
+    framed.lerp(center, k);
+    const d = distance * zoom;
+    camera.position.set(Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d).add(framed);
+    camera.lookAt(framed);
+    legendMat.opacity = state.backlight ? 1 : 0.28;
+    if (state.power && screenDirty) { drawScreen(screenCanvas, desktop.snapshot()); screenTex.needsUpdate = true; screenDirty = false; }
+    laptop.updateMatrixWorld(true);
+    renderer.render(scene, camera);
+    if (state.components) placeLabels();
   });
-  titlebar.addEventListener("pointermove", (event) => {
-    if (!draggingWindow) return;
-    const desktopRect = desktop.getBoundingClientRect();
-    const left = THREE.MathUtils.clamp(event.clientX - desktopRect.left - offsetX, 0, desktopRect.width - 120);
-    const top = THREE.MathUtils.clamp(event.clientY - desktopRect.top - offsetY, 34, desktopRect.height - 90);
-    windowElement.style.left = `${left}px`;
-    windowElement.style.top = `${top}px`;
-  });
-  const stopWindowDrag = () => { draggingWindow = false; };
-  titlebar.addEventListener("pointerup", stopWindowDrag);
-  titlebar.addEventListener("pointercancel", stopWindowDrag);
-  windowElement.querySelector(".close")?.addEventListener("click", () => windowElement.classList.remove("is-open"));
-  windowElement.querySelector(".minimize")?.addEventListener("click", () => windowElement.classList.add("is-minimized"));
-  windowElement.querySelector(".maximize")?.addEventListener("click", () => windowElement.classList.toggle("is-maximized"));
-});
-
-// Terminal simulation
-const terminalOutput = document.getElementById("simTerminalOutput");
-const terminalInput = document.getElementById("simTerminalInput");
-const terminalHistory = [];
-let terminalHistoryIndex = 0;
-
-function terminalText(text, tone = "") {
-  const line = document.createElement("div");
-  if (tone) line.style.color = tone;
-  line.textContent = text;
-  terminalOutput.appendChild(line);
-  terminalOutput.parentElement.scrollTop = terminalOutput.parentElement.scrollHeight;
+  $("laptopLoading").hidden = true;
 }
 
-function executeTerminal(commandLine) {
-  const command = commandLine.trim();
-  if (!command) return;
-  terminalHistory.push(command);
-  terminalHistoryIndex = terminalHistory.length;
-  terminalText(`ilyas@portfolio:~$ ${command}`, "#ff725c");
-  const [commandName, ...args] = command.toLowerCase().split(/\s+/);
-  if (commandName === "clear") {
-    terminalOutput.innerHTML = "";
-  } else if (commandName === "help") {
-    terminalText("help  whoami  skills  projects  glpi  network  ping  ipconfig  ls  cat  clear  date  about");
-  } else if (commandName === "whoami") {
-    terminalText("Ilyas Bjay — étudiant BTS SIO SISR.");
-  } else if (commandName === "skills") {
-    terminalText("Windows / Linux · Active Directory · TCP/IP · VLAN · GLPI · DHCP/DNS · Supervision");
-  } else if (commandName === "projects") {
-    terminalText("01 Migration GLPI 10 vers 11\n02 Formulaire nouveaux collaborateurs\n03 Analyse de l'existant");
-  } else if (commandName === "glpi") {
-    terminalText("Mission d'étude GLPI : analyse de l'existant, migration 10 vers 11 et formulaire collaborateurs.");
-  } else if (commandName === "network") {
-    terminalText("Réseau simulé : VLAN10 Administration — VLAN20 Utilisateurs — VLAN30 Serveurs");
-  } else if (commandName === "ping") {
-    const target = args[0] || "glpi.lab.local";
-    terminalText(`Simulation vers ${target}:`);
-    terminalText("64 bytes: time=2 ms  time=3 ms  time=2 ms");
-  } else if (commandName === "ipconfig") {
-    terminalText("Adresse: 192.168.10.21  /24\nPasserelle: 192.168.10.254\nDNS: 192.168.30.10");
-  } else if (commandName === "ls") {
-    terminalText("glpi.txt  migration.txt  reseau.txt  competences.txt");
-  } else if (commandName === "cat") {
-    const files = {
-      "glpi.txt": "GLPI : analyse de l'existant et missions professionnelles.",
-      "migration.txt": "Étude de migration de GLPI 10 vers GLPI 11.",
-      "reseau.txt": "VLAN10 192.168.10.0/24 — VLAN20 192.168.20.0/24 — VLAN30 192.168.30.0/24",
-      "competences.txt": "Systèmes, réseaux, virtualisation, support, supervision."
-    };
-    terminalText(files[args[0]] || "cat: fichier introuvable");
-  } else if (commandName === "date") {
-    terminalText(new Date().toLocaleString("fr-FR"));
-  } else if (commandName === "about") {
-    terminalText("Parcours BTS SIO option SISR, stage et projets GLPI disponibles dans le portfolio.");
-  } else {
-    terminalText(`Commande introuvable: ${commandName}. Tapez help.`, "#ffb066");
-  }
-}
-terminalInput?.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    executeTerminal(terminalInput.value);
-    terminalInput.value = "";
-  } else if (event.key === "ArrowUp") {
-    event.preventDefault();
-    terminalHistoryIndex = Math.max(0, terminalHistoryIndex - 1);
-    terminalInput.value = terminalHistory[terminalHistoryIndex] || "";
-  } else if (event.key === "ArrowDown") {
-    event.preventDefault();
-    terminalHistoryIndex = Math.min(terminalHistory.length, terminalHistoryIndex + 1);
-    terminalInput.value = terminalHistory[terminalHistoryIndex] || "";
-  } else if (event.key === "Tab") {
-    event.preventDefault();
-    const commands = ["help", "whoami", "skills", "projects", "glpi", "network", "ping", "ipconfig", "ls", "cat", "clear", "date", "about"];
-    const match = commands.find((item) => item.startsWith(terminalInput.value.toLowerCase()));
-    if (match) terminalInput.value = match;
-  }
-});
-
-// Network Lab
-const devices = {
-  router: { name: "Router-1", type: "Routeur", ip: "192.168.10.254", vlan: "10 — Administration", state: "En ligne", services: "Routage, passerelle" },
-  switch: { name: "SW-Admin", type: "Switch administrable", ip: "192.168.10.2", vlan: "10 — Administration", state: "En ligne", services: "Trunk, VLAN 10/20/30" },
-  pc1: { name: "PC-Admin", type: "Poste client", ip: "192.168.10.21", vlan: "10 — Administration", state: "En ligne", services: "Poste d'administration" },
-  pc2: { name: "PC-Users", type: "Poste client", ip: "192.168.20.21", vlan: "20 — Utilisateurs", state: "En ligne", services: "DHCP, navigation interne" },
-  server: { name: "DHCP/DNS", type: "Serveur", ip: "192.168.30.10", vlan: "30 — Serveurs", state: "En ligne", services: "DHCP, DNS interne" },
-  supervision: { name: "Supervision", type: "Serveur de supervision", ip: "192.168.30.20", vlan: "30 — Serveurs", state: "En ligne", services: "SNMP, monitoring" }
-};
-let networkDown = null;
-document.querySelectorAll(".net-node").forEach((node) => {
-  node.addEventListener("click", () => {
-    const device = devices[node.dataset.device];
-    document.getElementById("netDeviceName").textContent = `${device.name} — ${device.type}`;
-    document.getElementById("netDeviceInfo").innerHTML = `IP : ${device.ip}<br>VLAN : ${device.vlan}<br>État : ${networkDown === node.dataset.device ? "Indisponible" : device.state}<br>Services : ${device.services}`;
-  });
-});
-document.getElementById("pingButton")?.addEventListener("click", () => {
-  const source = document.getElementById("pingSource").value;
-  const destination = document.getElementById("pingDestination").value;
-  const sourceNode = document.querySelector(`[data-device="${source}"]`);
-  const destinationNode = document.querySelector(`[data-device="${destination}"]`);
-  const result = document.getElementById("networkResult");
-  [sourceNode, destinationNode, document.querySelector('[data-device="router"]')].forEach((node) => node?.classList.add("is-ping"));
-  setTimeout(() => [sourceNode, destinationNode, document.querySelector('[data-device="router"]')].forEach((node) => node?.classList.remove("is-ping")), 2200);
-  if (networkDown === source || networkDown === destination || networkDown === "router" || networkDown === "switch") {
-    result.innerHTML = `<b>Résultat simulé : échec</b><br>${devices[source].name} ne peut pas joindre ${devices[destination].name}.<br>Cause probable : ${networkDown ? devices[networkDown].name : "liaison"} indisponible.`;
-  } else {
-    const ms = 2 + Math.floor(Math.random() * 7);
-    result.innerHTML = `<b>Résultat simulé : succès</b><br>Réponse depuis ${devices[destination].ip} — ${ms} ms.<br>Le paquet passe par le switch puis la passerelle selon les VLAN.`;
-  }
-});
-document.getElementById("breakNetworkButton")?.addEventListener("click", () => {
-  networkDown = "switch";
-  const node = document.querySelector('[data-device="switch"]');
-  node.classList.add("is-down");
-  document.getElementById("networkResult").innerHTML = "<b>Panne simulée</b><br>SW-Admin est indisponible. Les communications inter-VLAN peuvent échouer.";
-});
-document.getElementById("repairNetworkButton")?.addEventListener("click", () => {
-  networkDown = null;
-  document.querySelectorAll(".net-node").forEach((node) => node.classList.remove("is-down"));
-  document.getElementById("networkResult").innerHTML = "<b>Réseau rétabli</b><br>Tous les équipements sont de nouveau accessibles.";
-});
-document.getElementById("dhcpButton")?.addEventListener("click", () => {
-  const result = document.getElementById("networkResult");
-  result.innerHTML = "<b>Simulation DHCP</b><br>1. PC-Users : DHCP Discover<br>2. DHCP/DNS : offre 192.168.20.21/24<br>3. PC-Users : adresse acquise — passerelle 192.168.20.254";
-});
-document.getElementById("dnsButton")?.addEventListener("click", () => {
-  const name = document.getElementById("dnsInput").value.trim();
-  const address = name === "glpi.lab.local" ? "192.168.30.10" : "192.168.30.20";
-  document.getElementById("networkResult").innerHTML = `<b>Résolution DNS simulée</b><br>${name || "(nom vide)"} → ${address}`;
-});
-
-// Paramètres visibles
-document.getElementById("brightnessSetting")?.addEventListener("input", (event) => {
-  if (desktop) desktop.style.filter = `brightness(${event.target.value / 100})`;
-});
-document.getElementById("keyboardLightSetting")?.addEventListener("change", (event) => {
-  document.querySelectorAll(".laptop-controls").forEach((controls) => controls.classList.toggle("keyboard-light-off", !event.target.checked));
-});
-document.getElementById("darkSetting")?.addEventListener("change", (event) => desktop?.classList.toggle("is-dark", event.target.checked));
-document.getElementById("wallpaperSetting")?.addEventListener("change", (event) => {
-  desktop.className = desktop.className.replace(/\bwallpaper-\w+/g, "");
-  desktop.classList.add(`wallpaper-${event.target.value}`);
-});
-document.getElementById("desktopAutoSetting")?.addEventListener("change", (event) => {
-  const rotateButton = document.getElementById("rotateButton");
-  const isActive = rotateButton?.classList.contains("is-active");
-  if (event.target.checked && !isActive) rotateButton?.click();
-  if (!event.target.checked && isActive) rotateButton?.click();
-});
-document.getElementById("speedSetting")?.addEventListener("input", (event) => {
-  const values = [0.04, 0.08, 0.14];
-  animationSpeed = values[Number(event.target.value) - 1];
-});
-document.getElementById("resetSettingsButton")?.addEventListener("click", () => {
-  document.getElementById("brightnessSetting").value = 100;
-  desktop.style.filter = "brightness(1)";
-  desktop.className = "mac-desktop";
-  document.getElementById("keyboardLightSetting").checked = true;
-  document.getElementById("darkSetting").checked = false;
-  document.getElementById("wallpaperSetting").value = "aurora";
-  document.getElementById("speedSetting").value = 2;
-  animationSpeed = 0.08;
-});
-
-// Fiches composants
-const componentText = {
-  processor: ["Processeur", "Composant central des calculs. Cette visualisation est pédagogique et ne prétend pas reproduire l'intérieur exact d'un modèle commercial."],
-  ram: ["RAM", "Mémoire vive utilisée par les applications et le système. Capacité et architecture ici illustrées symboliquement."],
-  ssd: ["SSD", "Stockage non volatile rapide, utilisé pour le système, les applications et les données."],
-  cooling: ["Refroidissement", "Échange thermique assuré par le dissipateur, les ventilateurs et les caloducs d'un ordinateur portable."]
-};
-document.querySelectorAll("[data-component]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const [title, text] = componentText[button.dataset.component];
-    document.getElementById("componentCardTitle").textContent = title;
-    document.getElementById("componentCardText").textContent = text;
-    document.getElementById("componentCard").classList.add("is-visible");
-  });
-});
-document.getElementById("closeComponentCard")?.addEventListener("click", () => {
-  document.getElementById("componentCard").classList.remove("is-visible");
-});
+refresh();
