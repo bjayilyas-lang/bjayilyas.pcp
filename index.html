@@ -2065,116 +2065,141 @@ d'amélioration et optimiser l'organisation du support informatique.
 
   <div class="laptop-wrapper reveal">
 
-    <div class="laptop-card laptop-3d-card">
-      <div class="laptop-header">
-        <div class="device-title"><span class="device-dot"></span>PC INTERACTIF</div>
-        <span class="device-number" id="laptopStatus">MODE 3D</span>
+    <div class="pc3d" id="pc3d">
+      <div class="pc3d-header">
+        <div class="pc3d-title"><span class="pc3d-dot"></span>PC INTERACTIF</div>
+        <span class="pc3d-badge" id="laptopStatus">MODE 3D</span>
       </div>
 
-      <div class="laptop-stage" id="laptopStage">
-        <div class="laptop-glow"></div>
-        <div class="laptop-loading" id="laptopLoading">Assemblage du MacBook Pro...</div>
-        <canvas id="laptopCanvas"></canvas>
+      <div class="pc3d-stage" id="laptopStage">
+        <div class="pc3d-loading" id="laptopLoading">Assemblage du portable…</div>
+        <canvas id="laptopCanvas" aria-label="Ordinateur portable en 3D"></canvas>
 
-        <div class="component-annotations" id="componentAnnotations" aria-hidden="true">
-          <button data-component="processor" style="--x:38%;--y:31%">CPU</button>
-          <button data-component="ram" style="--x:52%;--y:42%">RAM</button>
-          <button data-component="ssd" style="--x:66%;--y:55%">SSD</button>
-          <button data-component="cooling" style="--x:31%;--y:61%">Refroidissement</button>
+        <div class="pc3d-labels" id="componentAnnotations" hidden>
+          <svg id="componentLeaders" aria-hidden="true"></svg>
+          <button type="button" data-component="processor">CPU</button>
+          <button type="button" data-component="ram">RAM</button>
+          <button type="button" data-component="ssd">SSD</button>
+          <button type="button" data-component="battery">Batterie</button>
+          <button type="button" data-component="board">Carte mère</button>
+          <button type="button" data-component="cooling">Refroidissement</button>
+          <button type="button" data-component="screen">Écran</button>
+          <button type="button" data-component="keyboard">Clavier</button>
+          <button type="button" data-component="trackpad">Trackpad</button>
         </div>
-        <aside class="component-card" id="componentCard" aria-live="polite">
+        <div class="pc3d-fiche" id="componentCard" aria-live="polite" hidden>
           <button type="button" id="closeComponentCard" aria-label="Fermer la fiche">×</button>
           <strong id="componentCardTitle">Architecture intérieure</strong>
-          <p id="componentCardText">Sélectionnez un composant pour afficher une fiche pédagogique.</p>
-        </aside>
-
-        <div class="mac-desktop" id="macDesktop" aria-label="Bureau interactif macOS simulé">
-          <div class="mac-menu">
-            <strong> portfolio</strong>
-            <span id="macMenuClock">--:--</span>
-          </div>
-          <div class="desktop-icons">
-            <button class="desktop-icon" data-app="terminal"><i class="fa-solid fa-terminal"></i><span>Terminal</span></button>
-            <button class="desktop-icon" data-app="network"><i class="fa-solid fa-network-wired"></i><span>Network Lab</span></button>
-            <button class="desktop-icon" data-app="glpi"><i class="fa-solid fa-ticket"></i><span>GLPI Projects</span></button>
-            <button class="desktop-icon" data-app="portfolio"><i class="fa-solid fa-user-tie"></i><span>Mon Portfolio</span></button>
-            <button class="desktop-icon" data-app="settings"><i class="fa-solid fa-sliders"></i><span>Réglages</span></button>
-          </div>
-          <div class="desktop-windows" id="desktopWindows">
-            <section class="desktop-window" id="windowTerminal" data-window="terminal">
-              <header class="window-titlebar"><div class="window-dots"><button class="close" aria-label="Fermer"></button><button class="minimize" aria-label="Réduire"></button><button class="maximize" aria-label="Agrandir"></button></div><strong>Terminal — simulation Linux</strong></header>
-              <div class="terminal-sim">
-                <div id="simTerminalOutput" class="terminal-sim-output">ilyas@portfolio:~$ <span>Bienvenue. Tapez <b>help</b>.</span></div>
-                <div class="terminal-sim-input"><label for="simTerminalInput">ilyas@portfolio:~$</label><input id="simTerminalInput" autocomplete="off" spellcheck="false"></div>
-              </div>
-            </section>
-            <section class="desktop-window" id="windowNetwork" data-window="network">
-              <header class="window-titlebar"><div class="window-dots"><button class="close" aria-label="Fermer"></button><button class="minimize" aria-label="Réduire"></button><button class="maximize" aria-label="Agrandir"></button></div><strong>NETWORK LAB — état simulé</strong></header>
-              <div class="network-app">
-                <div class="network-topology" id="networkTopology">
-                  <button class="net-node router" data-device="router"><i class="fa-solid fa-arrows-spin"></i><span>Router-1</span></button>
-                  <button class="net-node switch" data-device="switch"><i class="fa-solid fa-network-wired"></i><span>SW-Admin</span></button>
-                  <button class="net-node client c1" data-device="pc1"><i class="fa-solid fa-desktop"></i><span>PC-Admin</span></button>
-                  <button class="net-node client c2" data-device="pc2"><i class="fa-solid fa-desktop"></i><span>PC-Users</span></button>
-                  <button class="net-node client c3" data-device="server"><i class="fa-solid fa-server"></i><span>DHCP/DNS</span></button>
-                  <button class="net-node server" data-device="supervision"><i class="fa-solid fa-chart-line"></i><span>Supervision</span></button>
-                </div>
-                <aside class="network-panel">
-                  <strong id="netDeviceName">Sélectionnez un équipement</strong>
-                  <div id="netDeviceInfo">Infrastructure pédagogique simulée.</div>
-                  <div class="ping-controls"><select id="pingSource" aria-label="Source"><option value="pc1">PC-Admin</option><option value="pc2">PC-Users</option><option value="server">DHCP/DNS</option></select><select id="pingDestination" aria-label="Destination"><option value="pc2">PC-Users</option><option value="server">DHCP/DNS</option><option value="supervision">Supervision</option></select><button id="pingButton">Ping simulé</button></div>
-                  <div class="net-actions"><button id="breakNetworkButton">Simuler une panne</button><button id="repairNetworkButton">Réparer le réseau</button></div>
-                  <div class="dhcp-dns"><button id="dhcpButton">DHCP Discover</button><input id="dnsInput" value="glpi.lab.local" aria-label="Nom DNS"><button id="dnsButton">Résoudre DNS</button></div>
-                  <div id="networkResult" aria-live="polite"></div>
-                </aside>
-              </div>
-            </section>
-            <section class="desktop-window" id="windowGlpi" data-window="glpi">
-              <header class="window-titlebar"><div class="window-dots"><button class="close"></button><button class="minimize"></button><button class="maximize"></button></div><strong>GLPI PROJECTS</strong></header>
-              <div class="app-project-grid">
-                <article><i class="fa-solid fa-magnifying-glass-chart"></i><h3>Analyse de l'existant</h3><p>Étude du fonctionnement actuel et des axes d'amélioration.</p><a href="mission-3.html">Ouvrir la mission</a></article>
-                <article><i class="fa-solid fa-code-compare"></i><h3>Migration GLPI 10 → 11</h3><p>Étude de migration : sauvegarde, mise à jour et vérifications.</p><a href="mission-1.html">Voir l'étude</a></article>
-                <article><i class="fa-solid fa-wpforms"></i><h3>Formulaire collaborateurs</h3><p>Création d'un formulaire pour les nouveaux collaborateurs.</p><a href="mission-2.html">Voir la mission</a></article>
-              </div>
-            </section>
-            <section class="desktop-window" id="windowPortfolio" data-window="portfolio">
-              <header class="window-titlebar"><div class="window-dots"><button class="close"></button><button class="minimize"></button><button class="maximize"></button></div><strong>MON PORTFOLIO</strong></header>
-              <div class="portfolio-app">
-                <article><h3>Ilyas Bjay</h3><p>Étudiant BTS SIO SISR — administration systèmes et réseaux.</p></article>
-                <nav><a href="profil.html">Profil</a><a href="competences.html">Compétences</a><a href="parcours.html">Parcours</a><a href="projets.html">Projets</a><a href="contact.html">Contact</a></nav>
-              </div>
-            </section>
-            <section class="desktop-window" id="windowSettings" data-window="settings">
-              <header class="window-titlebar"><div class="window-dots"><button class="close"></button><button class="minimize"></button><button class="maximize"></button></div><strong>Réglages</strong></header>
-              <div class="settings-app">
-                <label>Luminosité <input id="brightnessSetting" type="range" min="55" max="100" value="100"></label>
-                <label><span>Rétroéclairage clavier</span><input id="keyboardLightSetting" type="checkbox" checked></label>
-                <label><span>Rotation automatique</span><input id="desktopAutoSetting" type="checkbox"></label>
-                <label><span>Mode sombre</span><input id="darkSetting" type="checkbox"></label>
-                <label><span>Fond d'écran</span><select id="wallpaperSetting"><option value="aurora">Aurore</option><option value="sunset">Crépuscule</option><option value="slate">Ardoise</option></select></label>
-                <label>Vitesse des animations <input id="speedSetting" type="range" min="1" max="3" value="2"></label>
-                <button id="resetSettingsButton">Réinitialiser les réglages</button>
-              </div>
-            </section>
-          </div>
-          <nav class="desktop-dock" aria-label="Applications"><button data-app="terminal"><i class="fa-solid fa-terminal"></i></button><button data-app="network"><i class="fa-solid fa-network-wired"></i></button><button data-app="glpi"><i class="fa-solid fa-ticket"></i></button><button data-app="portfolio"><i class="fa-solid fa-user-tie"></i></button><button data-app="settings"><i class="fa-solid fa-sliders"></i></button></nav>
+          <p id="componentCardText">Vue illustrative, qui ne reproduit pas un modèle commercial. Touchez une étiquette.</p>
         </div>
 
-        <div class="laptop-hint" id="laptopHint">Glissez pour tourner · Molette pour zoomer</div>
+        <div class="os" id="macDesktop" aria-label="Bureau interactif" data-wallpaper="aurora" hidden>
+          <div class="os-menu"><b>portfolio OS</b><span id="macMenuClock">--:--</span></div>
+          <div class="os-area" id="desktopArea">
+            <div class="os-icons">
+            <button type="button" class="os-icon" data-app="terminal"><i class="fa-solid fa-terminal" aria-hidden="true"></i><span>Terminal</span></button>
+            <button type="button" class="os-icon" data-app="network"><i class="fa-solid fa-network-wired" aria-hidden="true"></i><span>Network Lab</span></button>
+            <button type="button" class="os-icon" data-app="glpi"><i class="fa-solid fa-ticket" aria-hidden="true"></i><span>Missions GLPI</span></button>
+            <button type="button" class="os-icon" data-app="portfolio"><i class="fa-solid fa-user-tie" aria-hidden="true"></i><span>Portfolio</span></button>
+            <button type="button" class="os-icon" data-app="settings"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Paramètres</span></button>
+            </div>
+            <div class="os-window" data-window="terminal" role="dialog" aria-label="Terminal Linux (simulé)">
+              <div class="os-titlebar">
+                <strong>Terminal Linux (simulé)</strong>
+                <div class="os-winbtns"><button type="button" data-act="min" aria-label="Réduire">−</button><button type="button" data-act="max" aria-label="Agrandir">□</button><button type="button" data-act="close" aria-label="Fermer">×</button></div>
+              </div>
+              <div class="os-body os-terminal">
+                <div id="simTerminalOutput">Bienvenue. Tapez help.</div>
+                <label class="os-prompt">ilyas@portfolio:~$ <input id="simTerminalInput" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+              </div>
+            </div>
+            <div class="os-window" data-window="network" role="dialog" aria-label="Network Lab (simulé)">
+              <div class="os-titlebar">
+                <strong>Network Lab (simulé)</strong>
+                <div class="os-winbtns"><button type="button" data-act="min" aria-label="Réduire">−</button><button type="button" data-act="max" aria-label="Agrandir">□</button><button type="button" data-act="close" aria-label="Fermer">×</button></div>
+              </div>
+              <div class="os-body os-network">
+                <div class="net-map">
+                  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 14V42M50 42L18 42M50 42L82 42M50 42V62M50 62H28V82M50 62H72V82"/></svg>
+                    <button type="button" class="net-node n-router" data-device="router"><i class="fa-solid fa-arrows-spin" aria-hidden="true"></i><span>Router-1</span></button>
+                    <button type="button" class="net-node n-switch" data-device="switch"><i class="fa-solid fa-network-wired" aria-hidden="true"></i><span>SW-Admin</span></button>
+                    <button type="button" class="net-node n-server" data-device="server"><i class="fa-solid fa-server" aria-hidden="true"></i><span>DHCP/DNS</span></button>
+                    <button type="button" class="net-node n-supervision" data-device="supervision"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Supervision</span></button>
+                    <button type="button" class="net-node n-pc1" data-device="pc1"><i class="fa-solid fa-desktop" aria-hidden="true"></i><span>PC-Admin</span></button>
+                    <button type="button" class="net-node n-pc2" data-device="pc2"><i class="fa-solid fa-desktop" aria-hidden="true"></i><span>PC-Users</span></button>
+                </div>
+                <div class="net-panel">
+                  <strong id="netDeviceName">Sélectionnez un équipement</strong>
+                  <div id="netDeviceInfo">Infrastructure pédagogique simulée.</div>
+                  <div class="net-row"><select id="pingSource" aria-label="Source"><option value="pc1">PC-Admin</option><option value="pc2">PC-Users</option><option value="server">DHCP/DNS</option></select><select id="pingDestination" aria-label="Destination"><option value="pc2">PC-Users</option><option value="server">DHCP/DNS</option><option value="supervision">Supervision</option></select></div>
+                  <button type="button" id="pingButton">Ping simulé</button>
+                  <div class="net-row"><button type="button" id="breakNetworkButton">Simuler une panne</button><button type="button" id="repairNetworkButton">Réparer</button></div>
+                  <button type="button" id="dhcpButton">DHCP Discover</button>
+                  <div class="net-row"><input id="dnsInput" value="glpi.lab.local" aria-label="Nom DNS"><button type="button" id="dnsButton">Résoudre DNS</button></div>
+                  <div id="networkResult" aria-live="polite"></div>
+                </div>
+              </div>
+            </div>
+            <div class="os-window" data-window="glpi" role="dialog" aria-label="Missions GLPI">
+              <div class="os-titlebar">
+                <strong>Missions GLPI</strong>
+                <div class="os-winbtns"><button type="button" data-act="min" aria-label="Réduire">−</button><button type="button" data-act="max" aria-label="Agrandir">□</button><button type="button" data-act="close" aria-label="Fermer">×</button></div>
+              </div>
+              <div class="os-body os-glpi">
+                <a href="mission-3.html"><b>Analyse de l'existant</b><span>Étude du fonctionnement actuel et des axes d'amélioration.</span></a>
+                <a href="mission-1.html"><b>Migration GLPI 10 → 11</b><span>Sauvegarde, mise à jour et vérifications.</span></a>
+                <a href="mission-2.html"><b>Nouveaux collaborateurs</b><span>Formulaire GLPI d'arrivée d'un collaborateur.</span></a>
+              </div>
+            </div>
+            <div class="os-window" data-window="portfolio" role="dialog" aria-label="Portfolio">
+              <div class="os-titlebar">
+                <strong>Portfolio</strong>
+                <div class="os-winbtns"><button type="button" data-act="min" aria-label="Réduire">−</button><button type="button" data-act="max" aria-label="Agrandir">□</button><button type="button" data-act="close" aria-label="Fermer">×</button></div>
+              </div>
+              <div class="os-body os-portfolio">
+                <div class="os-card"><b>Ilyas Bjay</b><span>Étudiant BTS SIO SISR, administration systèmes et réseaux.</span></div>
+                <div class="os-links"><a href="profil.html">Profil</a><a href="competences.html">Compétences</a><a href="parcours.html">Parcours</a><a href="projets.html">Projets</a><a href="contact.html">Contact</a></div>
+              </div>
+            </div>
+            <div class="os-window" data-window="settings" role="dialog" aria-label="Paramètres">
+              <div class="os-titlebar">
+                <strong>Paramètres</strong>
+                <div class="os-winbtns"><button type="button" data-act="min" aria-label="Réduire">−</button><button type="button" data-act="max" aria-label="Agrandir">□</button><button type="button" data-act="close" aria-label="Fermer">×</button></div>
+              </div>
+              <div class="os-body os-settings">
+                <label>Luminosité <input id="brightnessSetting" type="range" min="55" max="100" value="100"></label>
+                <label>Rétroéclairage clavier <input id="keyboardLightSetting" type="checkbox" checked></label>
+                <label>Rotation automatique <input id="desktopAutoSetting" type="checkbox"></label>
+                <label>Mode sombre <input id="darkSetting" type="checkbox"></label>
+                <label>Fond d'écran <select id="wallpaperSetting"><option value="aurora">Aurore</option><option value="sunset">Crépuscule</option><option value="slate">Ardoise</option></select></label>
+                <label>Vitesse des animations <input id="speedSetting" type="range" min="1" max="3" value="2"></label>
+                <button type="button" id="resetSettingsButton">Réinitialiser les réglages</button>
+              </div>
+            </div>
+          </div>
+          <div class="os-dock" role="toolbar" aria-label="Applications">
+            <button type="button" data-app="terminal" aria-label="Terminal" title="Terminal"><i class="fa-solid fa-terminal" aria-hidden="true"></i></button>
+            <button type="button" data-app="network" aria-label="Network Lab" title="Network Lab"><i class="fa-solid fa-network-wired" aria-hidden="true"></i></button>
+            <button type="button" data-app="glpi" aria-label="Missions GLPI" title="Missions GLPI"><i class="fa-solid fa-ticket" aria-hidden="true"></i></button>
+            <button type="button" data-app="portfolio" aria-label="Portfolio" title="Portfolio"><i class="fa-solid fa-user-tie" aria-hidden="true"></i></button>
+            <button type="button" data-app="settings" aria-label="Paramètres" title="Paramètres"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button>
+          </div>
+        </div>
+
+        <div class="pc3d-hint" id="laptopHint">Glissez pour tourner · Molette ou pincement pour zoomer</div>
       </div>
 
-      <div class="laptop-controls">
-        <button type="button" id="rotateLeftButton" title="Rotation gauche"><i class="fa-solid fa-rotate-left"></i> Gauche</button>
-        <button type="button" id="rotateButton" title="Rotation automatique"><i class="fa-solid fa-arrows-rotate"></i> Auto</button>
-        <button type="button" id="rotateRightButton" title="Rotation droite"><i class="fa-solid fa-rotate-right"></i> Droite</button>
-        <button type="button" id="openButton" class="control-main" title="Ouvrir le capot"><i class="fa-solid fa-laptop"></i> Ouvrir</button>
-        <button type="button" id="powerButton" title="Allumer ou éteindre"><i class="fa-solid fa-power-off"></i> Allumer</button>
-        <button type="button" id="desktopButton" title="Passer au bureau"><i class="fa-solid fa-window-maximize"></i> Bureau</button>
-        <button type="button" id="componentsButton" title="Afficher les composants"><i class="fa-solid fa-microchip"></i> Composants</button>
-        <button type="button" id="fullscreenButton" title="Mode plein écran"><i class="fa-solid fa-expand"></i> Plein écran</button>
-        <button type="button" id="resetButton" title="Vue initiale"><i class="fa-solid fa-crosshairs"></i> Vue initiale</button>
+      <div class="pc3d-controls">
+        <button type="button" id="rotateLeftButton"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span>Gauche</span></button>
+        <button type="button" id="rotateButton" aria-pressed="false"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span>Auto</span></button>
+        <button type="button" id="rotateRightButton"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i><span>Droite</span></button>
+        <button type="button" id="openButton" class="is-main"><i class="fa-solid fa-laptop" aria-hidden="true"></i><span>Ouvrir</span></button>
+        <button type="button" id="powerButton"><i class="fa-solid fa-power-off" aria-hidden="true"></i><span>Allumer</span></button>
+        <button type="button" id="desktopButton"><i class="fa-solid fa-window-maximize" aria-hidden="true"></i><span>Bureau</span></button>
+        <button type="button" id="componentsButton" aria-pressed="false"><i class="fa-solid fa-microchip" aria-hidden="true"></i><span>Composants</span></button>
+        <button type="button" id="fullscreenButton"><i class="fa-solid fa-expand" aria-hidden="true"></i><span>Plein écran</span></button>
+        <button type="button" id="resetButton"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i><span>Vue initiale</span></button>
       </div>
-      <div class="drag-info"><i class="fa-solid fa-hand-pointer"></i>Glissez pour tourner · Molette pour zoomer · Clic droit de la souris non requis</div>
     </div>
 
   </div>
