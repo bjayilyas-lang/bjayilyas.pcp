@@ -1588,6 +1588,7 @@ body.gallery-open {overflow:hidden;}
 a:focus-visible,button:focus-visible {outline:3px solid var(--purple);outline-offset:3px;}
 @media(max-width:570px){.evidence-grid {grid-template-columns:1fr;}.gallery-dialog-panel img {max-height:54vh;}.gallery-dialog-nav button {padding:10px 7px;}}
 @media(prefers-reduced-motion:reduce){.evidence-card{transition:none;}}
+.callout-projects{margin-top:22px;padding:17px 20px;border-radius:18px;background:var(--cream-2);color:var(--muted);font-size:13px;line-height:1.65}.callout-projects strong{color:var(--orange)}
 </style>
 </head>
 
@@ -1771,39 +1772,27 @@ a:focus-visible,button:focus-visible {outline:3px solid var(--purple);outline-of
 
 <section class="detail-section reveal">
 
-<div class="section-kicker">EN AUTONOMIE</div>
-
+<div class="section-kicker">EN AUTONOMIE · LABS & EXPÉRIMENTATIONS</div>
 <h2>PROJETS PERSONNELS</h2>
-
-<p>
-En dehors des cours, je monte mes propres petits projets pour pratiquer
-concrètement le réseau, les systèmes et l'automatisation.
-</p>
-
+<p>Deux axes pour approfondir les fondamentaux de l'administration réseau : concevoir une infrastructure segmentée, puis automatiser les contrôles de disponibilité. Chaque fiche détaille le besoin, l'architecture, la démarche et les tests à documenter.</p>
 <div class="project-grid-page">
 
 <a href="projet-perso-1.html" class="project-link-card">
-    <span class="pill">RÉSEAU</span>
+    <span class="pill">01 · RÉSEAU / INFRASTRUCTURE</span>
     <h3>Home Lab Réseau</h3>
-    <p>
-    Maquette réseau multi-VLAN sous Packet Tracer / GNS3 : routage
-    inter-VLAN, DHCP, DNS et règles de sécurité de base.
-    </p>
-    <div class="go">Voir le détail →</div>
+    <p>Conception d'une maquette multi-VLAN : plan d'adressage IPv4, switch et trunk, routage inter-VLAN, services DHCP/DNS et règles de segmentation.</p>
+    <div class="go">Architecture · Méthode · Plan de tests →</div>
 </a>
 
 <a href="projet-perso-2.html" class="project-link-card">
-    <span class="pill">AUTOMATISATION</span>
+    <span class="pill">02 · AUTOMATISATION / SUPERVISION</span>
     <h3>Script de supervision réseau</h3>
-    <p>
-    Script Bash/PowerShell qui vérifie automatiquement l'état
-    d'équipements réseau et alerte en cas de panne.
-    </p>
-    <div class="go">Voir le détail →</div>
+    <p>Étude d'un contrôle automatisé d'équipements : inventaire des cibles, tests ICMP/TCP, qualification UP/DOWN/UNKNOWN, journal horodaté et logique d'alerte.</p>
+    <div class="go">Fonctionnement · Scénarios · Évolutions →</div>
 </a>
 
 </div>
-
+<div class="callout-projects"><strong>À retenir :</strong> les schémas sont des supports pédagogiques. Les configurations, captures de tests et résultats seront ajoutés à partir des manipulations réellement effectuées.</div>
 </section>
 
 
