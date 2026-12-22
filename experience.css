@@ -1,0 +1,25 @@
+/* Portfolio experience polish — shared enhancement layer */
+:root{--xp-accent:var(--orange,#ff4b2b);--xp-surface:var(--white,#fffaf1);--xp-ink:var(--brown,#2e211d)}
+html{scroll-padding-top:110px}
+body{scrollbar-gutter:stable}
+#portfolio-progress{position:fixed;inset:0 auto auto 0;width:100%;height:3px;z-index:10020;pointer-events:none;background:transparent}
+#portfolio-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#ff4b2b,#ff82aa);box-shadow:0 0 12px #ff4b2b66;transform-origin:left}
+#portfolio-top{position:fixed;right:24px;bottom:24px;z-index:10010;width:46px;height:46px;border:1px solid color-mix(in srgb,var(--xp-accent) 28%,transparent);border-radius:50%;background:var(--xp-surface);color:var(--xp-accent);box-shadow:0 12px 30px #3b211d20;font-size:20px;font-weight:700;display:grid;place-items:center;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .25s,transform .25s,visibility .25s,background .25s}
+#portfolio-top.is-visible{opacity:1;visibility:visible;transform:translateY(0)}
+#portfolio-top:hover{background:var(--xp-accent);color:#fff;transform:translateY(-3px)}
+body.has-scrolled nav{box-shadow:0 14px 36px #3b211d18}
+body.has-scrolled .site-nav{box-shadow:0 14px 36px #3b211d18}
+a,button{ -webkit-tap-highlight-color:transparent}
+:where(.project-link-card,.card,.project-card,.skill-card,.timeline .item,.mini-card){transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s,border-color .28s}
+:where(.project-link-card,.project-card,.skill-card):hover{transform:translateY(-5px);box-shadow:0 22px 48px #4a2a1c17}
+:where(.project-link-card,.project-card,.skill-card):focus-visible{outline:3px solid var(--xp-accent);outline-offset:4px}
+:where(.project-link-card,.project-card) .go{transition:transform .25s,color .25s}
+:where(.project-link-card,.project-card):hover .go{transform:translateX(4px);color:var(--xp-accent)}
+/* Gentle entrance; elements remain visible if JS/observer is unavailable. */
+[data-xp-reveal]{opacity:0;transform:translateY(20px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
+[data-xp-reveal].xp-visible{opacity:1;transform:none}
+[data-xp-reveal].xp-delay-1{transition-delay:.08s}[data-xp-reveal].xp-delay-2{transition-delay:.16s}[data-xp-reveal].xp-delay-3{transition-delay:.24s}
+:where(nav a,button,a).xp-current{color:var(--xp-accent)!important}
+@media(hover:none){:where(.project-link-card,.project-card,.skill-card):hover{transform:none;box-shadow:inherit}}
+@media(max-width:640px){#portfolio-top{right:15px;bottom:15px;width:42px;height:42px}#portfolio-progress{height:2px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}[data-xp-reveal]{opacity:1;transform:none}}
