@@ -1531,96 +1531,69 @@ footer strong{
      LIVE NETWORK
 ===================================================== -->
 
-<section class="network-section">
+<section class="network-section lab-section">
 
 <div class="reveal">
-
-<div class="eyebrow">
-    LIVE INFRASTRUCTURE
+<div class="eyebrow">NETWORK LAB</div>
+<h2 class="section-title">FIND THE<br><span>FAILURE.</span></h2>
+<p class="section-intro">Une mini-infrastructure simulée. Lancez un incident, testez le réseau, trouvez la cause et réparez-la comme un technicien.</p>
 </div>
 
-<h2 class="section-title">
-    MY <span>NETWORK</span><br>
-    IN REAL TIME.
-</h2>
-
-<p class="section-intro">
-    Une petite représentation interactive de mon univers :
-    réseaux, serveurs, sécurité et infrastructure.
-</p>
-
+<div class="lab reveal" id="netLab">
+  <div class="lab-bar">
+    <p id="labTicket" role="status">Tous les services fonctionnent. Testez le réseau ou lancez un incident.</p>
+    <span id="labClock" hidden>00:00</span>
+    <button type="button" class="lab-primary" id="labStart">Lancer un incident</button>
+  </div>
+  <div class="lab-grid">
+    <div class="lab-card">
+      <div class="lab-map" id="labMap">
+        <svg id="labLinks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <button type="button" class="lab-node" data-node="internet" style="left:12%;top:18%"><i class="fa-solid fa-globe" aria-hidden="true"></i><span>Internet</span></button>
+        <button type="button" class="lab-node" data-node="firewall" style="left:38%;top:18%"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Pare-feu</span></button>
+        <button type="button" class="lab-node" data-node="router" style="left:66%;top:18%"><i class="fa-solid fa-route" aria-hidden="true"></i><span>Routeur</span></button>
+        <button type="button" class="lab-node" data-node="switch" style="left:66%;top:52%"><i class="fa-solid fa-network-wired" aria-hidden="true"></i><span>Switch</span></button>
+        <button type="button" class="lab-node" data-node="pc" style="left:14%;top:82%"><i class="fa-solid fa-laptop" aria-hidden="true"></i><span>PC client</span></button>
+        <button type="button" class="lab-node" data-node="web" style="left:52%;top:82%"><i class="fa-solid fa-server" aria-hidden="true"></i><span>SRV-WEB</span></button>
+        <button type="button" class="lab-node" data-node="dns" style="left:87%;top:82%"><i class="fa-solid fa-database" aria-hidden="true"></i><span>SRV-DNS</span></button>
+        <span class="lab-packet" id="labPacket" hidden></span>
+      </div>
+      <div class="lab-info" id="labInfo">Touchez un équipement pour lire sa configuration.</div>
+    </div>
+    <div class="lab-card">
+      <h3>1. Tester</h3>
+      <div class="lab-actions">
+        <button type="button" data-test="gateway">Ping passerelle</button>
+        <button type="button" data-test="server">Ping SRV-WEB (IP)</button>
+        <button type="button" data-test="dns">Résoudre intranet.lab</button>
+        <button type="button" data-test="http">Ouvrir l'intranet</button>
+        <button type="button" data-test="internet">Ping Internet</button>
+      </div>
+      <pre class="lab-log" id="labLog" aria-live="polite">Console prête.</pre>
+    </div>
+  </div>
+  <div class="lab-card" id="labRepair" hidden>
+    <h3>2. Réparer : quelle est la cause ?</h3>
+    <div class="lab-actions">
+      <button type="button" data-fix="cable">Rebrancher le câble du PC</button>
+      <button type="button" data-fix="dhcp">Relancer le DHCP et renouveler le bail</button>
+      <button type="button" data-fix="route">Réactiver l'interface VLAN 30</button>
+      <button type="button" data-fix="dns">Redémarrer le service DNS</button>
+      <button type="button" data-fix="web">Redémarrer le service web</button>
+      <button type="button" data-fix="fw">Corriger la règle du pare-feu</button>
+    </div>
+    <button type="button" class="lab-link" id="labHint">Demander un indice</button>
+  </div>
+  <dl class="lab-stats">
+    <div><dt>Tests réussis</dt><dd id="labSuccess">-</dd></div>
+    <div><dt>Latence simulée</dt><dd id="labLatency">-</dd></div>
+    <div><dt>Incidents résolus</dt><dd id="labSolved">0</dd></div>
+    <div><dt>Meilleur score</dt><dd id="labBest">-</dd></div>
+  </dl>
 </div>
 
-
-<div class="network-grid reveal">
-
-<div class="network-map">
-
-<h3>NETWORK TOPOLOGY</h3>
-
-<div class="network-lines">
-
-<div class="network-line line1"></div>
-<div class="network-line line2"></div>
-<div class="network-line line3"></div>
-<div class="network-line line4"></div>
-
-<div class="packets"></div>
-
-<div class="device router">
-    📡
-    <small>ROUTER</small>
-</div>
-
-<div class="device server">
-    🖥️
-    <small>SERVER</small>
-</div>
-
-<div class="device pc">
-    💻
-    <small>CLIENT</small>
-</div>
-
-<div class="device firewall">
-    🛡️
-    <small>FIREWALL</small>
-</div>
-
-</div>
-
-</div>
-
-
-<div class="stats">
-
-<div class="stat">
-<div class="stat-icon">⚡</div>
-<div class="stat-number" id="latency">12ms</div>
-<div class="stat-label">LATENCE RÉSEAU</div>
-</div>
-
-<div class="stat">
-<div class="stat-icon">📦</div>
-<div class="stat-number" id="packets">99.9%</div>
-<div class="stat-label">PAQUETS REÇUS</div>
-</div>
-
-<div class="stat">
-<div class="stat-icon">🛡️</div>
-<div class="stat-number">24/7</div>
-<div class="stat-label">SURVEILLANCE</div>
-</div>
-
-<div class="stat">
-<div class="stat-icon">☁️</div>
-<div class="stat-number">99.9%</div>
-<div class="stat-label">UPTIME</div>
-</div>
-
-</div>
-
-</div>
+<link rel="stylesheet" href="network-lab.css">
+<script src="network-lab.js" defer></script>
 
 </section>
 
@@ -2532,27 +2505,6 @@ const skillObserver = new IntersectionObserver(
 document.querySelectorAll(".skills-grid").forEach(el => {
     skillObserver.observe(el);
 });
-
-
-/* =========================================================
-   LIVE NETWORK STATS
-========================================================= */
-
-setInterval(() => {
-
-    const latency =
-        Math.floor(Math.random() * 8) + 8;
-
-    document.getElementById("latency").textContent =
-        latency + "ms";
-
-    const packet =
-        (99.5 + Math.random() * .5).toFixed(1);
-
-    document.getElementById("packets").textContent =
-        packet + "%";
-
-},2000);
 
 
 /* =========================================================
