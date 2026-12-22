@@ -1,0 +1,43 @@
+/* Pages Profil, Compétences, Parcours et Contact : même charte que l'accueil */
+:root{--p-cream:#fff6e9;--p-card:#fffaf1;--p-ink:#2e211d;--p-orange:#ff4b2b;--p-line:rgba(255,75,43,.16)}
+body{background:var(--p-cream);color:var(--p-ink);font-family:"DM Sans",sans-serif;line-height:1.55;cursor:auto}
+body>nav{position:sticky;top:12px;z-index:50;display:flex;align-items:center;gap:18px;width:min(1040px,92%);margin:12px auto 0;padding:12px 20px;background:var(--p-card);border:1px solid var(--p-line);border-radius:30px;box-shadow:0 12px 30px rgba(93,45,27,.1)}
+.brand{font-weight:700;color:var(--p-orange);text-decoration:none}
+.nav-links{display:flex;flex-wrap:wrap;gap:18px;margin:0 auto}
+.nav-links a{color:var(--p-ink);text-decoration:none;font-size:.85rem;font-weight:600}
+.nav-links a.active,.nav-links a:hover{color:var(--p-orange)}
+.nav-status{font-size:.68rem;font-weight:700;letter-spacing:.08em;white-space:nowrap}
+.nav-status .pulse{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#58b89c}
+body>nav .menu{display:none;margin-left:auto;border:0;border-radius:10px;padding:6px 11px;background:#ffe8c7;font-size:1rem}
+body>main{width:min(1040px,92%);margin:0 auto;padding:56px 0 70px}
+.page-head{margin-bottom:34px}
+.eyebrow{color:var(--p-orange);font-size:.72rem;font-weight:700;letter-spacing:.16em}
+.title{font:700 clamp(2rem,5vw,3.4rem)/1.05 "Space Grotesk","DM Sans",sans-serif;margin:12px 0}
+.title span{color:var(--p-orange)}
+.muted{opacity:.75;max-width:680px}
+.muted a{color:inherit}
+.grid,.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.card,.timeline .item{background:var(--p-card);border:1px solid var(--p-line);border-radius:22px;padding:24px;box-shadow:0 14px 34px rgba(93,45,27,.08)}
+form.card{margin-top:0!important}
+.num,.date{color:var(--p-orange);font-size:.7rem;font-weight:700;letter-spacing:.12em}
+.card h2,.item h2{font-size:1.15rem;margin:8px 0}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tag{padding:5px 11px;border-radius:99px;background:#ffe8c7;font-size:.74rem;font-weight:600}
+.timeline{display:flex;flex-direction:column;gap:14px;margin-left:8px;padding-left:24px;border-left:2px solid var(--p-line)}
+.timeline::before,.timeline::after{display:none}
+.timeline .item{position:relative;width:auto;margin:0}
+.timeline .dot{position:absolute;left:-31px;top:28px;width:12px;height:12px;margin:0;border-radius:50%;background:var(--p-orange)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:.7rem;font-weight:700;letter-spacing:.1em}
+.field input,.field textarea{width:100%;padding:11px 13px;border:1px solid var(--p-line);border-radius:12px;background:#fff;color:var(--p-ink);font:inherit}
+.field textarea{min-height:120px;resize:vertical}
+.btn.primary{border:0;border-radius:99px;padding:12px 20px;background:var(--p-orange);color:#fff;font:700 .82rem "DM Sans",sans-serif;cursor:pointer}
+body>footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;width:min(1040px,92%);margin:0 auto;padding:22px 0;border-top:1px solid var(--p-line);font-size:.7rem;opacity:.7}
+@media(max-width:720px){
+  .grid,.form{grid-template-columns:minmax(0,1fr)}
+  body>nav{flex-wrap:wrap}
+  body>nav .menu{display:block}
+  .nav-status{display:none}
+  .nav-links{display:none;flex-direction:column;width:100%;order:3}
+  body>nav.is-open .nav-links{display:flex}
+}
