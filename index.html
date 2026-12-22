@@ -1531,149 +1531,6 @@ footer strong{
      LIVE NETWORK
 ===================================================== -->
 
-<section class="network-section lab-section">
-
-<div class="reveal">
-<div class="eyebrow">NETWORK LAB</div>
-<h2 class="section-title">FIND THE <span>FAILURE.</span></h2>
-<p class="section-intro">Mon réseau de labo, simulé. Provoquez une panne, puis diagnostiquez-la comme un technicien.</p>
-</div>
-
-<div class="lab reveal" id="netLab">
-  <div class="lab-bar">
-    <p id="labTicket" role="status">Tous les services fonctionnent. Testez le réseau ou lancez un incident.</p>
-    <span id="labClock" hidden>00:00</span>
-    <button type="button" class="lab-primary" id="labStart">Lancer un incident</button>
-  </div>
-  <div class="lab-grid">
-    <div class="lab-col">
-      <div class="lab-map" id="labMap">
-        <svg id="labLinks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <button type="button" class="lab-node" data-node="internet" style="left:12%;top:18%"><i class="fa-solid fa-globe" aria-hidden="true"></i><span>Internet</span><small>9.9.9.9</small></button>
-        <button type="button" class="lab-node" data-node="firewall" style="left:38%;top:18%"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Pare-feu</span><small>filtrage</small></button>
-        <button type="button" class="lab-node" data-node="router" style="left:66%;top:18%"><i class="fa-solid fa-route" aria-hidden="true"></i><span>Routeur</span><small>.254</small></button>
-        <button type="button" class="lab-node" data-node="switch" style="left:66%;top:52%"><i class="fa-solid fa-network-wired" aria-hidden="true"></i><span>Switch</span><small>VLAN 20/30</small></button>
-        <button type="button" class="lab-node" data-node="pc" style="left:14%;top:82%"><i class="fa-solid fa-laptop" aria-hidden="true"></i><span>PC client</span><small>VLAN 20</small></button>
-        <button type="button" class="lab-node" data-node="web" style="left:52%;top:82%"><i class="fa-solid fa-server" aria-hidden="true"></i><span>SRV-WEB</span><small>30.10</small></button>
-        <button type="button" class="lab-node" data-node="dns" style="left:87%;top:82%"><i class="fa-solid fa-database" aria-hidden="true"></i><span>SRV-DNS</span><small>30.11</small></button>
-        <span class="lab-packet" id="labPacket" hidden></span>
-      </div>
-      <div class="lab-info" id="labInfo">Touchez un équipement pour lire sa configuration.</div>
-    </div>
-    <div class="lab-col lab-console">
-      <h3>Tester</h3>
-      <div class="lab-actions">
-        <button type="button" data-test="gateway">Ping passerelle</button>
-        <button type="button" data-test="server">Ping SRV-WEB (IP)</button>
-        <button type="button" data-test="dns">Résoudre intranet.lab</button>
-        <button type="button" data-test="http">Ouvrir l'intranet</button>
-        <button type="button" data-test="internet">Ping Internet</button>
-      </div>
-      <pre class="lab-log" id="labLog" aria-live="polite">Console prête.</pre>
-    </div>
-  </div>
-  <div class="lab-repair" id="labRepair" hidden>
-    <h3>Quelle est la cause ?</h3>
-    <div class="lab-actions">
-      <button type="button" data-fix="cable">Rebrancher le câble</button>
-      <button type="button" data-fix="dhcp">Relancer le DHCP</button>
-      <button type="button" data-fix="route">Activer le VLAN 30</button>
-      <button type="button" data-fix="dns">Redémarrer le DNS</button>
-      <button type="button" data-fix="web">Redémarrer le web</button>
-      <button type="button" data-fix="fw">Corriger le pare-feu</button>
-    </div>
-    <button type="button" class="lab-link" id="labHint">Demander un indice</button>
-  </div>
-  <dl class="lab-stats">
-    <div><dt>Tests réussis</dt><dd id="labSuccess">-</dd></div>
-    <div><dt>Latence simulée</dt><dd id="labLatency">-</dd></div>
-    <div><dt>Incidents résolus</dt><dd id="labSolved">0</dd></div>
-    <div><dt>Meilleur score</dt><dd id="labBest">-</dd></div>
-  </dl>
-</div>
-
-<link rel="stylesheet" href="network-lab.css">
-<script src="network-lab.js" defer></script>
-
-</section>
-
-
-<!-- =====================================================
-     ABOUT
-===================================================== -->
-
-<section id="about">
-
-<div class="about-grid">
-
-<div class="about-card reveal">
-
-<div>
-    <div class="eyebrow" style="color:white">
-        WHO AM I?
-    </div>
-
-    <h3>
-        BUILD.<br>
-        CONNECT.<br>
-        SECURE.
-    </h3>
-</div>
-
-<div class="big-symbol">
-    ✦
-</div>
-
-</div>
-
-
-<div class="about-text reveal">
-
-<div class="eyebrow">
-    À PROPOS DE MOI
-</div>
-
-<h2>
-    JE FAIS PARLER<br>
-    LES MACHINES.
-</h2>
-
-<p>
-    Je m'appelle Ilyas Bjay, étudiant en première année de BTS Services
-    Informatiques aux Organisations (SIO), option SISR. J'aime comprendre
-    comment les infrastructures fonctionnent, les configurer, les sécuriser
-    et résoudre les problèmes qui peuvent apparaître.
-</p>
-
-<p>
-    Ce portfolio présente les compétences et réalisations développées au
-    cours de ma formation : travaux pratiques, ateliers de professionnalisation
-    et stage en entreprise. Mon objectif est de devenir administrateur systèmes
-    et réseaux et d'évoluer dans les infrastructures informatiques modernes.
-</p>
-
-<div class="tags">
-
-<span class="tag">🌐 NETWORK</span>
-<span class="tag">🛡️ SECURITY</span>
-<span class="tag">🐧 LINUX</span>
-<span class="tag">🖥️ SYSTEMS</span>
-<span class="tag">☁️ CLOUD</span>
-<span class="tag">⚙️ AUTOMATION</span>
-
-</div>
-
-</div>
-
-</div>
-
-</section>
-
-
-<!-- =====================================================
-     SKILLS
-===================================================== -->
-
 <section id="skills" class="skills-section">
 
 <div class="reveal">
@@ -1806,6 +1663,149 @@ footer strong{
 </div>
 
 </div>
+
+</section>
+
+
+<!-- =====================================================
+     ABOUT
+===================================================== -->
+
+<section id="about">
+
+<div class="about-grid">
+
+<div class="about-card reveal">
+
+<div>
+    <div class="eyebrow" style="color:white">
+        WHO AM I?
+    </div>
+
+    <h3>
+        BUILD.<br>
+        CONNECT.<br>
+        SECURE.
+    </h3>
+</div>
+
+<div class="big-symbol">
+    ✦
+</div>
+
+</div>
+
+
+<div class="about-text reveal">
+
+<div class="eyebrow">
+    À PROPOS DE MOI
+</div>
+
+<h2>
+    JE FAIS PARLER<br>
+    LES MACHINES.
+</h2>
+
+<p>
+    Je m'appelle Ilyas Bjay, étudiant en première année de BTS Services
+    Informatiques aux Organisations (SIO), option SISR. J'aime comprendre
+    comment les infrastructures fonctionnent, les configurer, les sécuriser
+    et résoudre les problèmes qui peuvent apparaître.
+</p>
+
+<p>
+    Ce portfolio présente les compétences et réalisations développées au
+    cours de ma formation : travaux pratiques, ateliers de professionnalisation
+    et stage en entreprise. Mon objectif est de devenir administrateur systèmes
+    et réseaux et d'évoluer dans les infrastructures informatiques modernes.
+</p>
+
+<div class="tags">
+
+<span class="tag">🌐 NETWORK</span>
+<span class="tag">🛡️ SECURITY</span>
+<span class="tag">🐧 LINUX</span>
+<span class="tag">🖥️ SYSTEMS</span>
+<span class="tag">☁️ CLOUD</span>
+<span class="tag">⚙️ AUTOMATION</span>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- =====================================================
+     SKILLS
+===================================================== -->
+
+<section class="network-section lab-section">
+
+<div class="reveal">
+<div class="eyebrow">NETWORK LAB</div>
+<h2 class="section-title">FIND THE <span>FAILURE.</span></h2>
+<p class="section-intro">Mon réseau de labo, simulé. Provoquez une panne, puis diagnostiquez-la comme un technicien.</p>
+</div>
+
+<div class="lab reveal" id="netLab">
+  <div class="lab-bar">
+    <p id="labTicket" role="status">Tous les services fonctionnent. Testez le réseau ou lancez un incident.</p>
+    <span id="labClock" hidden>00:00</span>
+    <button type="button" class="lab-primary" id="labStart">Lancer un incident</button>
+  </div>
+  <div class="lab-grid">
+    <div class="lab-col">
+      <div class="lab-map" id="labMap">
+        <svg id="labLinks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <button type="button" class="lab-node" data-node="internet" style="left:12%;top:18%"><i class="fa-solid fa-globe" aria-hidden="true"></i><span>Internet</span><small>9.9.9.9</small></button>
+        <button type="button" class="lab-node" data-node="firewall" style="left:38%;top:18%"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Pare-feu</span><small>filtrage</small></button>
+        <button type="button" class="lab-node" data-node="router" style="left:66%;top:18%"><i class="fa-solid fa-route" aria-hidden="true"></i><span>Routeur</span><small>.254</small></button>
+        <button type="button" class="lab-node" data-node="switch" style="left:66%;top:52%"><i class="fa-solid fa-network-wired" aria-hidden="true"></i><span>Switch</span><small>VLAN 20/30</small></button>
+        <button type="button" class="lab-node" data-node="pc" style="left:14%;top:82%"><i class="fa-solid fa-laptop" aria-hidden="true"></i><span>PC client</span><small>VLAN 20</small></button>
+        <button type="button" class="lab-node" data-node="web" style="left:52%;top:82%"><i class="fa-solid fa-server" aria-hidden="true"></i><span>SRV-WEB</span><small>30.10</small></button>
+        <button type="button" class="lab-node" data-node="dns" style="left:87%;top:82%"><i class="fa-solid fa-database" aria-hidden="true"></i><span>SRV-DNS</span><small>30.11</small></button>
+        <span class="lab-packet" id="labPacket" hidden></span>
+      </div>
+      <div class="lab-info" id="labInfo">Touchez un équipement pour lire sa configuration.</div>
+    </div>
+    <div class="lab-col lab-console">
+      <h3>Tester</h3>
+      <div class="lab-actions">
+        <button type="button" data-test="gateway">Ping passerelle</button>
+        <button type="button" data-test="server">Ping SRV-WEB (IP)</button>
+        <button type="button" data-test="dns">Résoudre intranet.lab</button>
+        <button type="button" data-test="http">Ouvrir l'intranet</button>
+        <button type="button" data-test="internet">Ping Internet</button>
+      </div>
+      <pre class="lab-log" id="labLog" aria-live="polite">Console prête.</pre>
+    </div>
+  </div>
+  <div class="lab-repair" id="labRepair" hidden>
+    <h3>Quelle est la cause ?</h3>
+    <div class="lab-actions">
+      <button type="button" data-fix="cable">Rebrancher le câble</button>
+      <button type="button" data-fix="dhcp">Relancer le DHCP</button>
+      <button type="button" data-fix="route">Activer le VLAN 30</button>
+      <button type="button" data-fix="dns">Redémarrer le DNS</button>
+      <button type="button" data-fix="web">Redémarrer le web</button>
+      <button type="button" data-fix="fw">Corriger le pare-feu</button>
+    </div>
+    <button type="button" class="lab-link" id="labHint">Demander un indice</button>
+  </div>
+  <dl class="lab-stats">
+    <div><dt>Tests réussis</dt><dd id="labSuccess">-</dd></div>
+    <div><dt>Latence simulée</dt><dd id="labLatency">-</dd></div>
+    <div><dt>Incidents résolus</dt><dd id="labSolved">0</dd></div>
+    <div><dt>Meilleur score</dt><dd id="labBest">-</dd></div>
+  </dl>
+</div>
+
+<link rel="stylesheet" href="network-lab.css">
+<script src="network-lab.js" defer></script>
 
 </section>
 
