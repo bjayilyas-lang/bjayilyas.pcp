@@ -12,6 +12,10 @@ ready(()=>{
  const candidates=[...document.querySelectorAll('.reveal,.project-link-card,.project-card,.skill-card,.timeline .item,[data-xp-reveal]')].filter(el=>!el.closest('footer'));
  candidates.forEach((el,i)=>{if(!el.hasAttribute('data-xp-reveal'))el.setAttribute('data-xp-reveal','');if(i%4)el.classList.add('xp-delay-'+(i%4))});
  if('IntersectionObserver'in window&&!reduce){const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('xp-visible');io.unobserve(entry.target)}}),{threshold:.12,rootMargin:'0px 0px -35px 0px'});candidates.forEach(el=>io.observe(el))}else candidates.forEach(el=>el.classList.add('xp-visible'));
+ const currentPath=location.pathname.split('/').pop()||'index.html';
+ if(currentPath!=='cv.html'&&!document.querySelector('.portfolio-cv-link')){
+  const cv=document.createElement('a');cv.className='portfolio-cv-link';cv.href='cv.html';cv.innerHTML='<span aria-hidden="true">↗</span> MON CV';cv.setAttribute('aria-label','Consulter et télécharger mon CV');document.body.appendChild(cv);
+ }
  const path=location.pathname.split('/').pop()||'index.html';
  document.querySelectorAll('nav a[href]').forEach(link=>{const href=link.getAttribute('href')||'';const target=href.split('#')[0];if(target&&target===path){link.classList.add('xp-current');if(!link.hasAttribute('aria-current'))link.setAttribute('aria-current','page')}});
  const sectionLinks=[...document.querySelectorAll('nav a[href^="#"]')];const sections=sectionLinks.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
