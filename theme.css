@@ -86,7 +86,6 @@ body nav .site-nav-links,
 body .site-nav .nav-links,
 body .site-nav .navlinks,
 body .site-nav .site-nav-links{
-    display:flex;
     flex-wrap:nowrap;
     align-items:center;
     white-space:nowrap;
@@ -131,3 +130,33 @@ body .site-nav .site-nav-links a{
 /* Keep the hover glass purely visual: no layout shift */
 body nav .nav-links a:hover,body nav .navlinks a:hover,body nav .site-nav-links a:hover,
 body .site-nav .nav-links a:hover,body .site-nav .navlinks a:hover,body .site-nav .site-nav-links a:hover{transform:none}
+
+/* Reserve space for the logo and theme controls around the ten links. */
+body nav:has(#navLinks){gap:14px}
+body nav .nav-actions,body nav .logo{flex-shrink:0}
+@media(min-width:1201px){
+    body nav #navLinks{gap:clamp(4px, .7vw, 12px);justify-content:space-between;flex:1}
+    body nav #navLinks a{padding-inline:4px;font-size:clamp(11px, .95vw, 13px)}
+}
+@media(max-width:1200px){
+    body nav:has(#menuBtn) #navLinks{
+        display:none;position:absolute;top:calc(100% + 8px);left:0;width:100%;
+        flex-direction:column;gap:6px;padding:14px;border-radius:22px;
+        max-height:calc(100dvh - 110px);overflow-y:auto;
+        background:#fffaf0;box-shadow:0 12px 32px #0002;
+    }
+    body.dark nav:has(#menuBtn) #navLinks{background:#182136}
+    body nav:has(#menuBtn) #navLinks.open{display:flex}
+    body nav #menuBtn{display:grid}
+}
+
+body .site-nav{gap:12px}
+body .site-nav .site-nav-links{gap:clamp(4px,.75vw,12px)}
+body .site-nav .site-nav-links a{padding:5px 3px}
+@media(min-width:761px){
+    body .site-nav .site-nav-links{overflow-x:auto;flex:1;justify-content:safe space-between}
+}
+@media(max-width:760px){
+    body .site-nav .site-nav-links{gap:5px}
+    body .site-nav .site-nav-links a{padding:2px;white-space:normal;text-align:center}
+}
