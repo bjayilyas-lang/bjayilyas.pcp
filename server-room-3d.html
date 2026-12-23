@@ -25,14 +25,54 @@
 @media(max-width:1050px){.workspace{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side-card:first-child{grid-row:span 2}.metrics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:650px){.sr-head{align-items:start;flex-direction:column}.sr-nav{display:none}.metrics{gap:7px}.metric{padding:12px}.metric strong{font-size:20px}.workspace{gap:10px}.side{display:flex}#scene{min-height:360px;height:52vh}.viewport-toolbar{height:auto;min-height:56px;align-items:flex-start;padding:12px;flex-direction:column}.bottom-grid{grid-template-columns:1fr}.sr-head h1{font-size:42px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* FUTURISTIC CONTROL-DESK LAYOUT */
+:root{--sr-bg:#080e19;--sr-panel:#151f30;--sr-panel2:#202c3e;--sr-line:rgba(174,199,230,.16);--sr-text:#e8eef8;--sr-muted:#8795aa;--sr-orange:#ff704f;--sr-green:#63d8b0;--sr-blue:#5ba8ff}
+html,body{height:100%;overflow:hidden}
+body{background:#080e19}
+.sr-shell{height:100vh;min-height:0;display:grid;grid-template-columns:78px minmax(0,1fr);grid-template-rows:1fr;background:radial-gradient(ellipse at 48% 48%,#26364b 0,#111b2b 46%,#080e19 100%);overflow:hidden}
+.sr-top{grid-column:1;grid-row:1;position:relative;top:auto;z-index:30;padding:14px 8px;display:flex;flex-direction:column;justify-content:flex-start;gap:26px;border:0;border-right:1px solid rgba(185,205,235,.15);background:linear-gradient(180deg,rgba(17,27,43,.98),rgba(8,14,25,.98));backdrop-filter:blur(20px)}
+.brand{font-size:0;width:58px;height:58px;display:grid;place-items:center;border:1px solid rgba(174,199,230,.18);border-radius:16px;background:linear-gradient(145deg,#29374b,#111b2b);position:relative}
+.brand:before{content:'◈';font-size:25px;color:#d9e8ff}.brand span{display:none}
+.sr-nav{display:flex;flex-direction:column;gap:12px;width:100%;align-items:center}
+.sr-nav a{width:58px;min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;border-radius:12px;border:1px solid transparent;background:rgba(143,169,204,.07);font-size:9px;letter-spacing:.02em;color:#aab8cd}
+.sr-nav a:hover{background:rgba(91,168,255,.13);border-color:rgba(91,168,255,.3);color:#fff}
+.sr-top>.tool{margin-top:auto;width:58px;padding:10px 4px;text-align:center;font-size:0}.sr-top>.tool:after{content:'↩';font-size:18px}
+.sr-head,.metrics,.bottom-grid{display:none!important}
+.workspace{grid-column:2;grid-row:1;min-height:0;height:100vh;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:12px;overflow:hidden}
+.viewport-card,.side-card{border:1px solid rgba(174,199,230,.16);border-radius:15px;background:linear-gradient(155deg,rgba(29,42,61,.86),rgba(12,20,33,.93));box-shadow:0 20px 55px rgba(0,0,0,.32)}
+.viewport-card{display:flex;flex-direction:column;min-width:0;position:relative}
+.viewport-toolbar{height:54px;flex:none;padding:0 18px;border-bottom:1px solid rgba(174,199,230,.13);background:rgba(9,15,25,.28)}
+.toolbar-title{font-size:10px;letter-spacing:.14em;color:#c5d3e7}
+.tool{background:rgba(139,164,197,.09);border-color:rgba(174,199,230,.15);border-radius:7px;color:#b9c8dc;padding:8px 10px}
+.tool:hover,.tool.active{background:rgba(255,112,79,.16);border-color:rgba(255,112,79,.55);box-shadow:0 0 16px rgba(255,112,79,.1)}
+.scene-wrap{flex:1;min-height:0}
+#scene{height:100%;min-height:0;background:radial-gradient(ellipse at 50% 48%,#35445a,#1b2738 63%,#101927)}
+.scene-hint{left:16px;bottom:14px;background:rgba(7,12,21,.58);border:1px solid rgba(174,199,230,.14);color:#9eafc6}
+.side{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
+.side-card{padding:15px;border-radius:13px}
+.side-card h2{font-size:12px;letter-spacing:.035em;color:#e3ebf7}
+.selected-type{font-size:9px;letter-spacing:.17em;color:#ff987e}
+.selected-name{font-size:19px;color:#f2f6fc}
+.side-muted{font-size:10px;color:#98a8bf}
+.spec{background:rgba(119,147,184,.1);border:1px solid rgba(174,199,230,.1);border-radius:7px}
+.spec b{color:#e6edf8}
+.status{color:#66dcb2}
+.device-list{max-height:34vh;gap:5px}
+.device{background:rgba(119,147,184,.09);border:1px solid rgba(174,199,230,.07);border-radius:7px;padding:9px;font-size:10px}
+.device:hover,.device.active{background:rgba(91,168,255,.13);border-color:rgba(91,168,255,.42)}
+.legend{gap:8px}.legend span{font-size:9px}
+@media(max-width:900px){html,body{height:auto;overflow:auto}.sr-shell{height:auto;min-height:100vh;grid-template-columns:1fr;grid-template-rows:auto auto}.sr-top{grid-column:1;grid-row:1;position:sticky;top:0;flex-direction:row;align-items:center;padding:8px 12px;border-right:0;border-bottom:1px solid var(--sr-line)}.brand{width:42px;height:42px}.sr-nav{flex-direction:row;justify-content:center}.sr-nav a{width:auto;min-height:38px;padding:8px}.sr-top>.tool{margin:0;width:auto;font-size:10px}.sr-top>.tool:after{content:none}.workspace{grid-column:1;grid-row:2;height:auto;min-height:calc(100vh - 60px);padding:10px;grid-template-columns:1fr}.viewport-card{min-height:65vh}.scene-wrap{min-height:55vh}#scene{height:55vh;min-height:420px}.side{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.side-card:first-child{grid-column:1/-1}.device-list{max-height:250px}}
+@media(max-width:560px){.sr-nav a{font-size:8px;padding:6px}.sr-nav{gap:4px}.viewport-toolbar{height:auto;min-height:55px;align-items:flex-start;flex-direction:column;padding:10px}.toolbar-actions{gap:5px}.tool{padding:7px;font-size:9px}.side{display:flex}.viewport-card{min-height:58vh}#scene{min-height:360px;height:48vh}.scene-hint{font-size:8px;max-width:90%}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body><div class="sr-shell">
-<header class="sr-top"><a class="brand" href="index.html" style="color:inherit;text-decoration:none">NETWORK <span>ADMIN.</span></a><nav class="sr-nav"><a href="index.html">PORTFOLIO</a><a href="cybersecurity-lab.html">CYBER LAB</a><a href="projets.html">PROJETS</a></nav><a class="tool" href="index.html">← Retour au portfolio</a></header>
+<header class="sr-top" aria-label="Navigation principale"><a class="brand" href="index.html" aria-label="Retour au portfolio">NETWORK <span>ADMIN.</span></a><nav class="sr-nav"><a href="index.html" title="Portfolio">⌂<br>Home</a><a href="projets.html" title="Projets">▣<br>Projets</a><a href="cybersecurity-lab.html" title="Cyber Lab">◉<br>Cyber</a><a href="#deviceList" title="Équipements">▤<br>Assets</a></nav><a class="tool" href="index.html">← Retour au portfolio</a></header>
 <section class="sr-head"><div><div class="eyebrow">INFRASTRUCTURE EXPLORER · 3D ENVIRONMENT</div><h1>SERVER ROOM<span style="color:var(--sr-orange)">.</span></h1><p>Explore une salle informatique complète : baies de brassage, serveurs, stockage, cœur réseau, alimentation et refroidissement. Sélectionne un équipement pour comprendre son rôle et ses caractéristiques.</p></div><div class="live"><i></i>ENVIRONNEMENT DE DÉMONSTRATION</div></section>
 <section class="metrics"><div class="metric"><small>RACKS INSTALLÉS</small><strong>04</strong><em>Baies 42U</em></div><div class="metric"><small>ÉQUIPEMENTS 3D</small><strong>28</strong><em>Objets sélectionnables</em></div><div class="metric"><small>SEGMENTS RÉSEAU</small><strong>05</strong><em>LAN · DMZ · STORAGE</em></div><div class="metric"><small>ÉTAT SIMULÉ</small><strong style="color:var(--sr-green)">NOMINAL</strong><em>Simulation locale</em></div></section>
-<main class="workspace"><section class="viewport-card"><div class="viewport-toolbar"><div class="toolbar-title">◈ 3D FACILITY VIEW / MAIN ROOM</div><div class="toolbar-actions"><button class="tool active" id="orbitBtn">⟳ Rotation</button><button class="tool" id="labelsBtn">Étiquettes</button><button class="tool" id="cablesBtn">Câblage</button><button class="tool" id="lightBtn">Éclairage</button><button class="tool" id="resetBtn">Réinitialiser la vue</button></div></div><div class="scene-wrap"><div id="loading">Initialisation de l'environnement 3D…</div><canvas id="scene"></canvas><div class="scene-hint">GLISSER : ORBITER · MOLETTE : ZOOM · CLIC : INSPECTER · CLIC DROIT : DÉPLACER</div></div></section>
+<main class="workspace"><section class="viewport-card"><div class="viewport-toolbar"><div class="toolbar-title">◈ &nbsp; DATACENTER CONTROL / 3D FACILITY VIEW</div><div class="toolbar-actions"><button class="tool active" id="orbitBtn">⟳ Rotation</button><button class="tool" id="labelsBtn">Étiquettes</button><button class="tool" id="cablesBtn">Câblage</button><button class="tool" id="lightBtn">Éclairage</button><button class="tool" id="resetBtn">Réinitialiser la vue</button></div></div><div class="scene-wrap"><div id="loading">Initialisation de l'environnement 3D…</div><canvas id="scene"></canvas><div class="scene-hint">GLISSER : ORBITER · MOLETTE : ZOOM · CLIC : INSPECTER · CLIC DROIT : DÉPLACER</div></div></section>
 <aside class="side"><section class="side-card"><div class="selected-type" id="itemType">VUE GÉNÉRALE</div><div class="selected-name" id="itemName">Salle serveur</div><div class="status" id="itemStatus">Tous les systèmes simulés sont nominaux</div><p class="side-muted" id="itemDesc">Clique sur un équipement dans la scène 3D ou dans l'inventaire pour afficher sa fonction, son rôle dans l'architecture et ses caractéristiques.</p><div class="specs" id="specs"><div class="spec"><small>Surface</small><b>~ 42 m²</b></div><div class="spec"><small>Architecture</small><b>4 baies · 42U</b></div><div class="spec"><small>Accès</small><b>Contrôlé</b></div><div class="spec"><small>Énergie</small><b>Ondulée</b></div></div></section>
 <section class="side-card"><h2>Inventaire des équipements</h2><div class="device-list" id="deviceList"></div></section>
 <section class="side-card"><h2>Code couleur réseau</h2><div class="legend"><span><i class="dot" style="background:#5aa7ff"></i>LAN / accès</span><span><i class="dot" style="background:#ff9b55"></i>DMZ / sécurité</span><span><i class="dot" style="background:#b18cff"></i>Stockage</span><span><i class="dot" style="background:#5ed6a0"></i>Management</span></div></section></aside></main>
