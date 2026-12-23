@@ -1,0 +1,11 @@
+body.dark{background:#101526!important;color:#f5f6ff!important;color-scheme:dark;--cream:#101526;--cream-2:#202a42;--white:#192238;--brown:#f5f6ff;--muted:#b7bfd2;--orange:#ff5945;--pink:#ff82aa}
+body.dark nav,body.dark .nav,body.dark .site-nav{background:rgba(24,33,54,.94)!important;color:#f5f6ff!important;border-color:rgba(255,255,255,.1)!important}
+body.dark nav a,body.dark .nav a,body.dark .site-nav a{color:#e1e6f4}
+body.dark nav a:hover,body.dark nav a.active,body.dark nav a.current,body.dark nav a[aria-current="page"]{color:#ff5945}
+body.dark section,body.dark article,body.dark .card,body.dark .case,body.dark .project-card,body.dark .skill-card,body.dark .experience-card,body.dark .info-card,body.dark .stat-card,body.dark .panel,body.dark .content-card{background-color:#192238;color:#f5f6ff;border-color:rgba(255,255,255,.1)}
+body.dark p,body.dark li,body.dark small,body.dark .muted,body.dark .description,body.dark .section-description{color:#b7bfd2}
+body.dark h1,body.dark h2,body.dark h3,body.dark h4{color:#f5f6ff}
+body.dark input,body.dark textarea,body.dark select{background:#192238;color:#f5f6ff;border-color:#53617c}
+#portfolio-theme-toggle{position:fixed;right:22px;bottom:22px;z-index:9999;width:48px;height:48px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:#192238;color:white;font-size:20px;box-shadow:0 8px 24px #0003;cursor:pointer}
+body:not(.dark) #portfolio-theme-toggle{background:#fff4df;color:#2e211d;border-color:#e5d6c5}
+#portfolio-theme-toggle:focus-visible{outline:3px solid #ff5945;outline-offset:3px}

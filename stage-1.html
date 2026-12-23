@@ -1543,6 +1543,7 @@ body.dark .step-item{
 
 
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 
 <body>
@@ -1756,15 +1757,6 @@ document.querySelectorAll(".nav-links a").forEach(link => {
     });
 });
 
-/* DARK MODE */
-const themeBtn = document.getElementById("themeBtn");
-
-themeBtn.addEventListener("click", () => {
-    document.body.classList.toggle("dark");
-    themeBtn.textContent =
-        document.body.classList.contains("dark") ? "☾" : "☼";
-});
-
 /* SCROLL REVEAL */
 const observer = new IntersectionObserver(
     entries => {
@@ -1782,5 +1774,6 @@ document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
 </script>
 
 <script src="cookies.js" defer></script>
+<script src="theme.js" defer></script>
 </body>
 </html>
