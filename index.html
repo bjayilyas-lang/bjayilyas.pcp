@@ -1701,67 +1701,57 @@ body.dark .background-grid{opacity:.28;background-image:linear-gradient(rgba(255
 ===================================================== -->
 
 <section id="about">
-
+<style>
+#about .about-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,60px);align-items:stretch}
+#about .about-card{position:relative;isolation:isolate;overflow:hidden;transform:none;min-height:390px;padding:clamp(24px,3vw,42px);gap:22px;background:#ff4b2b;color:#fffaf1}
+#about .about-card::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 85% 65%,#ff82aa88,transparent 55%),repeating-linear-gradient(90deg,transparent 0 39px,#ffffff12 39px 40px),repeating-linear-gradient(0deg,transparent 0 39px,#ffffff12 39px 40px)}
+#about .about-card h3{font-size:clamp(38px,4.4vw,65px);line-height:.95;color:#fffaf1;letter-spacing:-.06em}
+#about .about-card h3 span{display:block;transition:transform .3s ease}#about .about-card:hover h3 span:nth-child(2){transform:translateX(12px)}#about .about-card:hover h3 span:nth-child(3){transform:translateX(24px)}
+#about .profile-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.1em}
+#about .profile-top span:last-child{border:1px solid #ffffff80;border-radius:99px;padding:5px 9px}
+#about .profile-network{width:100%;height:130px;overflow:visible}
+#about .profile-network .signal{stroke-dasharray:6 9;animation:about-flow 2s linear infinite}
+#about .profile-network .hub{transform-origin:160px 65px;animation:about-pulse 3s ease-in-out infinite}
+@keyframes about-flow{to{stroke-dashoffset:-30}}@keyframes about-pulse{50%{opacity:.55;transform:scale(.88)}}
+#about .profile-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:11px;font-weight:700;letter-spacing:.07em}
+#about .about-text h2{font-size:clamp(30px,3.4vw,48px);line-height:1.04;margin:10px 0 16px;letter-spacing:-.045em}#about .about-text h2 em{font-style:normal;color:var(--orange)}
+#about .about-text p{margin-bottom:14px;line-height:1.65}
+#about .profile-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
+#about .profile-facts div{background:var(--white);border:1px solid #ff825c40;border-radius:15px;padding:12px}#about .profile-facts small{display:block;color:var(--muted);font-size:11px}#about .profile-facts strong{font-family:"Space Grotesk";font-size:15px}
+#about .profile-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#about .profile-tabs button{background:#ffc0d0;color:#2e211d;border:1px solid transparent;border-radius:12px;padding:10px;text-align:left;font-size:12px;font-weight:700;transition:transform .2s,background .2s}
+#about .profile-tabs button:hover{transform:translateY(-2px)}#about .profile-tabs button[aria-pressed=true]{background:#2e211d;color:#fffaf1}#about .profile-tabs button:focus-visible,#about .profile-link:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+#about .profile-detail{min-height:76px;margin-top:8px;padding:12px 14px;border-left:3px solid var(--orange);background:var(--white);border-radius:0 12px 12px 0;color:var(--muted);font-size:13px}
+#about .profile-link{display:inline-flex;gap:10px;align-items:center;margin-top:16px;font-weight:700;font-size:13px;color:var(--brown);border-bottom:2px solid var(--orange);padding-bottom:4px}
+@media(max-width:800px){#about .about-grid{grid-template-columns:1fr}#about .about-card{min-height:340px}}
+@media(prefers-reduced-motion:reduce){#about *,#about *::before{animation:none!important;transition:none!important}}
+</style>
 <div class="about-grid">
-
 <div class="about-card reveal">
-
-<div>
-    <div class="eyebrow" style="color:white">
-        WHO AM I?
-    </div>
-
-    <h3>
-        BUILD.<br>
-        CONNECT.<br>
-        SECURE.
-    </h3>
+<div class="profile-top"><span>✦ WHO AM I?</span><span>PROFIL / 01</span></div>
+<h3><span>BUILD.</span><span>CONNECT.</span><span>SECURE.</span></h3>
+<svg class="profile-network" viewBox="0 0 320 130" aria-hidden="true">
+<g fill="none" stroke="#fff4df" stroke-width="1.5" opacity=".8"><path d="M160 65L52 28M160 65L268 28M160 65L52 102M160 65L268 102"/><path class="signal" stroke-width="3" d="M52 28L160 65L268 102M52 102L160 65L268 28"/></g>
+<g fill="#ff4b2b" stroke="#fff4df" stroke-width="1.5"><rect x="25" y="12" width="54" height="32" rx="8"/><rect x="241" y="12" width="54" height="32" rx="8"/><rect x="25" y="86" width="54" height="32" rx="8"/><rect x="241" y="86" width="54" height="32" rx="8"/></g>
+<g fill="#fff4df" font-size="10" font-family="monospace" text-anchor="middle"><text x="52" y="32">NET</text><text x="268" y="32">SYS</text><text x="52" y="106">SEC</text><text x="268" y="106">IT</text></g>
+<circle class="hub" cx="160" cy="65" r="29" fill="#ffc0d0"/><path fill="#2e211d" d="M160 44Q165 60 181 65Q165 70 160 86Q155 70 139 65Q155 60 160 44"/>
+</svg>
+<div class="profile-foot"><span>INFRASTRUCTURE · IT</span><span>✳ EN FORMATION</span></div>
 </div>
-
-<div class="big-symbol">
-    ✦
-</div>
-
-</div>
-
-
 <div class="about-text reveal">
-
-<div class="eyebrow">
-    À PROPOS DE MOI
+<div class="eyebrow">À PROPOS DE MOI</div>
+<h2>JE FAIS PARLER<br><em>LES MACHINES.</em></h2>
+<p>Je m'appelle Ilyas Bjay, étudiant en deuxième année de BTS SIO, option SISR. Ce qui m'intéresse : comprendre les infrastructures, les configurer, les sécuriser et résoudre les problèmes.</p>
+<div class="profile-facts"><div><small>MA FORMATION</small><strong>BTS SIO · SISR</strong></div><div><small>MON OBJECTIF</small><strong>Admin systèmes &amp; réseaux</strong></div></div>
+<div class="profile-tabs" role="group" aria-label="Explorer mes domaines">
+<button type="button" aria-pressed="true" data-domain="réseaux">01 / Réseaux ↗</button><button type="button" aria-pressed="false" data-domain="systèmes">02 / Systèmes ↗</button><button type="button" aria-pressed="false" data-domain="sécurité">03 / Cybersécurité ↗</button><button type="button" aria-pressed="false" data-domain="support">04 / Support ↗</button>
 </div>
-
-<h2>
-    JE FAIS PARLER<br>
-    LES MACHINES.
-</h2>
-
-<p>
-    Je m'appelle Ilyas Bjay, étudiant en deuxième année de BTS Services
-    Informatiques aux Organisations (SIO), option SISR. J'aime comprendre
-    comment les infrastructures fonctionnent, les configurer, les sécuriser
-    et résoudre les problèmes qui peuvent apparaître.
-</p>
-
-<p>
-    Ce portfolio présente les compétences et réalisations développées au
-    cours de ma formation : travaux pratiques, ateliers de professionnalisation
-    et stage en entreprise. Mon objectif est de devenir administrateur systèmes
-    et réseaux et d'évoluer dans les infrastructures informatiques modernes.
-</p>
-
-<div class="tags">
-
-<span class="tag">🌐 RÉSEAUX</span>
-<span class="tag">🖥️ SYSTÈMES</span>
-<span class="tag">🛡️ CYBERSÉCURITÉ</span>
-<span class="tag">🎧 SUPPORT</span>
-</div>
-
-</div>
-
-</div>
-
+<div class="profile-detail" aria-live="polite">Comprendre les échanges entre machines, configurer les services réseau et diagnostiquer les problèmes de connectivité.</div>
+<a class="profile-link" href="#projects">DÉCOUVRIR MES RÉALISATIONS <span aria-hidden="true">↗</span></a>
+</div></div>
+<script>
+(()=>{const root=document.getElementById('about'),buttons=[...root.querySelectorAll('[data-domain]')],detail=root.querySelector('.profile-detail');const descriptions={'réseaux':'Comprendre les échanges entre machines, configurer les services réseau et diagnostiquer les problèmes de connectivité.','systèmes':'Configurer et administrer des environnements informatiques, des services et des infrastructures.','sécurité':'Comprendre les risques, appliquer les bonnes pratiques et explorer la protection des infrastructures.','support':'Analyser les incidents et les demandes, documenter les solutions et améliorer le support avec GLPI.'};buttons.forEach(b=>b.addEventListener('click',()=>{buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));detail.textContent=descriptions[b.dataset.domain]}));})();
+</script>
 </section>
 
 <!-- =====================================================
