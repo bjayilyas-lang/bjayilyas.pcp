@@ -78,3 +78,56 @@ body.dark nav .nav-links a:hover,body.dark nav .navlinks a:hover,body.dark .site
 @media(hover:none){
  body nav .nav-links a:active::before,body nav .navlinks a:active::before,body .site-nav .nav-links a:active::before,body .site-nav .navlinks a:active::before{opacity:1;transform:scale(1)}
 }
+
+/* Layout guard: glass hover must never resize or wrap navigation labels */
+body nav .nav-links,
+body nav .navlinks,
+body nav .site-nav-links,
+body .site-nav .nav-links,
+body .site-nav .navlinks,
+body .site-nav .site-nav-links{
+    display:flex;
+    flex-wrap:nowrap;
+    align-items:center;
+    white-space:nowrap;
+    min-width:0;
+}
+body nav .nav-links li,
+body nav .navlinks li,
+body nav .site-nav-links li,
+body .site-nav .nav-links li,
+body .site-nav .navlinks li,
+body .site-nav .site-nav-links li{
+    flex:0 0 auto;
+    white-space:nowrap;
+}
+body nav .nav-links a,
+body nav .navlinks a,
+body nav .site-nav-links a,
+body .site-nav .nav-links a,
+body .site-nav .navlinks a,
+body .site-nav .site-nav-links a{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    white-space:nowrap;
+    word-break:keep-all;
+    overflow-wrap:normal;
+    padding:6px 8px;
+    line-height:1.15;
+    flex:0 0 auto;
+    min-width:max-content;
+}
+@media(min-width:851px){
+    body nav .nav-links,body nav .navlinks,body nav .site-nav-links,
+    body .site-nav .nav-links,body .site-nav .navlinks,body .site-nav .site-nav-links{gap:clamp(10px,1.35vw,19px)}
+}
+@media(max-width:850px){
+    body nav .nav-links,body nav .navlinks,body nav .site-nav-links,
+    body .site-nav .nav-links,body .site-nav .navlinks,body .site-nav .site-nav-links{white-space:normal}
+    body nav .nav-links a,body nav .navlinks a,body nav .site-nav-links a,
+    body .site-nav .nav-links a,body .site-nav .navlinks a,body .site-nav .site-nav-links a{min-width:0}
+}
+/* Keep the hover glass purely visual: no layout shift */
+body nav .nav-links a:hover,body nav .navlinks a:hover,body nav .site-nav-links a:hover,
+body .site-nav .nav-links a:hover,body .site-nav .navlinks a:hover,body .site-nav .site-nav-links a:hover{transform:none}
