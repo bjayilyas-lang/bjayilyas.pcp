@@ -1701,6 +1701,25 @@ body.dark .background-grid{opacity:.28;background-image:linear-gradient(rgba(255
 ===================================================== -->
 
 <section id="about">
+<style>
+#about .about-grid{gap:clamp(28px,5vw,70px);align-items:center}
+#about .about-card{position:relative;overflow:hidden;isolation:isolate;min-height:390px;padding:clamp(28px,4vw,50px);background:#ff4b2b;color:#fffaf1}
+#about .about-card::before,#about .about-card::after{content:"";position:absolute;z-index:-1;border:1px solid #fff4df45;border-radius:50%;width:310px;height:310px;right:-145px;bottom:-105px;transition:transform .7s ease}
+#about .about-card::after{width:370px;height:370px;right:-175px;bottom:-135px}
+#about .about-card:hover::before,#about .about-card:hover::after{transform:scale(1.16)}
+#about .about-card h3{font-size:clamp(38px,4.2vw,58px);letter-spacing:-.045em;line-height:.98;color:#fffaf1}
+#about .about-card .big-symbol{display:inline-block;align-self:flex-start;animation:about-star 5s ease-in-out infinite;transform-origin:center}
+@keyframes about-star{0%,100%{transform:rotate(0)}50%{transform:rotate(45deg) scale(1.08)}}
+#about .about-text h2{font-size:clamp(30px,3.5vw,48px);line-height:1.06;letter-spacing:-.04em}
+#about .about-text h2 em{font-style:normal;color:var(--orange)}
+#about .about-text p{line-height:1.75}
+#about .tags .tag{color:#2e211d;transition:transform .2s ease,background .2s ease}
+#about .tags .tag:hover{transform:translateY(-4px);background:var(--pink)}
+#about .about-signature{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--brown);font-weight:600;font-size:13px}
+#about .about-signature::before{content:"";width:30px;height:2px;background:var(--orange)}
+@media(max-width:800px){#about .about-grid{grid-template-columns:1fr}#about .about-card{min-height:300px}}
+@media(prefers-reduced-motion:reduce){#about .about-card .big-symbol{animation:none}#about .about-card::before,#about .about-card::after,#about .tag{transition:none}}
+</style>
 
 <div class="about-grid">
 
@@ -1733,22 +1752,12 @@ body.dark .background-grid{opacity:.28;background-image:linear-gradient(rgba(255
 
 <h2>
     JE FAIS PARLER<br>
-    LES MACHINES.
+    <em>LES MACHINES.</em>
 </h2>
 
-<p>
-    Je m'appelle Ilyas Bjay, étudiant en deuxième année de BTS Services
-    Informatiques aux Organisations (SIO), option SISR. J'aime comprendre
-    comment les infrastructures fonctionnent, les configurer, les sécuriser
-    et résoudre les problèmes qui peuvent apparaître.
-</p>
-
-<p>
-    Ce portfolio présente les compétences et réalisations développées au
-    cours de ma formation : travaux pratiques, ateliers de professionnalisation
-    et stage en entreprise. Mon objectif est de devenir administrateur systèmes
-    et réseaux et d'évoluer dans les infrastructures informatiques modernes.
-</p>
+<p>Je m'appelle Ilyas Bjay, étudiant en deuxième année de BTS SIO, option SISR. Curieux de comprendre ce qui se cache derrière nos outils numériques, j'aime configurer les infrastructures, résoudre les problèmes et sécuriser les systèmes.</p>
+<p>À travers mes projets, mes ateliers et mon stage, je développe mes compétences avec un objectif : devenir administrateur systèmes et réseaux.</p>
+<div class="about-signature">Comprendre. Construire. Progresser.</div>
 
 <div class="tags">
 
