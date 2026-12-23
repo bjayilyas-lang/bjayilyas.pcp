@@ -49,3 +49,32 @@ body.dark .site-nav::after{
 @media(max-width:760px){
     body nav,body .site-nav{border-radius:26px}
 }
+
+
+/* Interactive Liquid Glass on each navigation item */
+body nav .nav-links a,body nav .navlinks a,body .site-nav .nav-links a,body .site-nav .navlinks a{
+ position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;
+ border:1px solid transparent;border-radius:999px;padding:9px 13px;
+ transition:color .22s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease;
+}
+body nav .nav-links a::before,body nav .navlinks a::before,body .site-nav .nav-links a::before,body .site-nav .navlinks a::before{
+ content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;
+ background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.18));
+ border:1px solid rgba(255,255,255,.72);box-shadow:0 5px 18px rgba(90,65,48,.10),inset 0 1px 0 rgba(255,255,255,.8);
+ opacity:0;transform:scale(.92);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+ transition:opacity .22s ease,transform .22s ease;
+}
+body nav .nav-links a:hover,body nav .nav-links a:focus-visible,body nav .navlinks a:hover,body nav .navlinks a:focus-visible,
+body .site-nav .nav-links a:hover,body .site-nav .nav-links a:focus-visible,body .site-nav .navlinks a:hover,body .site-nav .navlinks a:focus-visible{
+ color:var(--orange,#ff5945)!important;transform:translateY(-1px);outline:none;
+}
+body nav .nav-links a:hover::before,body nav .nav-links a:focus-visible::before,body nav .navlinks a:hover::before,body nav .navlinks a:focus-visible::before,
+body .site-nav .nav-links a:hover::before,body .site-nav .nav-links a:focus-visible::before,body .site-nav .navlinks a:hover::before,body .site-nav .navlinks a:focus-visible::before{opacity:1;transform:scale(1)}
+body.dark nav .nav-links a::before,body.dark nav .navlinks a::before,body.dark .site-nav .nav-links a::before,body.dark .site-nav .navlinks a::before{
+ background:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.055));border-color:rgba(255,255,255,.24);
+ box-shadow:0 6px 20px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.2);
+}
+body.dark nav .nav-links a:hover,body.dark nav .navlinks a:hover,body.dark .site-nav .nav-links a:hover,body.dark .site-nav .navlinks a:hover{color:#ff829f!important}
+@media(hover:none){
+ body nav .nav-links a:active::before,body nav .navlinks a:active::before,body .site-nav .nav-links a:active::before,body .site-nav .navlinks a:active::before{opacity:1;transform:scale(1)}
+}
