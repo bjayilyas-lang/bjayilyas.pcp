@@ -1,0 +1,11 @@
+.skill-explorer{margin-bottom:22px}
+.skill-places{display:flex;flex-wrap:wrap;gap:8px}
+.skill-places button{font:700 .75rem "DM Sans",sans-serif;padding:9px 15px;border-radius:99px;border:1px solid rgba(255,75,43,.3);background:var(--white);color:var(--brown);cursor:pointer;transition:.25s}
+.skill-places button[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff;transform:translateY(-2px);box-shadow:0 8px 18px rgba(255,75,43,.3)}
+.skill-meter{height:10px;margin-top:16px;border-radius:99px;background:rgba(255,75,43,.13);overflow:hidden}
+.skill-meter i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--orange),#ff82aa);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.skill-count{margin-top:8px;font-size:.85rem;font-weight:700}
+#skills .skills-grid .tag{transition:transform .35s,opacity .35s,background .35s,color .35s}
+#skills .skills-grid .tag.is-lit{background:var(--orange);color:#fff;transform:scale(1.08)}
+#skills .skills-grid.is-filtering .tag:not(.is-lit){opacity:.35}
+@media(prefers-reduced-motion:reduce){.skill-meter i,#skills .tag,.skill-places button{transition:none!important}}

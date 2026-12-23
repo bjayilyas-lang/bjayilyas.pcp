@@ -1730,28 +1730,44 @@ pour repérer les améliorations possibles du support informatique.
 </div>
 
 
+<div class="skill-explorer reveal" id="skillExplorer">
+<div class="skill-places" role="group" aria-label="Voir les compétences par expérience">
+<button type="button" data-place="bts" aria-pressed="false">BTS SIO</button>
+<button type="button" data-place="chene" aria-pressed="false">Chêne Vert 2026</button>
+<button type="button" data-place="orni" aria-pressed="false">Ornisec 2025</button>
+<button type="button" data-place="avril" aria-pressed="false">Avril 2024</button>
+<button type="button" data-place="bellay" aria-pressed="false">Vincent Bellay 2023</button>
+<button type="button" data-place="rim" aria-pressed="false">RIM 2023</button>
+</div>
+<div class="skill-meter" aria-hidden="true"><i></i></div>
+<p class="skill-count">Choisissez une expérience.</p>
+</div>
+
 <div class="skills-grid reveal">
 <div class="skill">
 <div class="skill-head"><span>Réseaux</span></div>
 <p style="font-size:.85rem;opacity:.75;margin:4px 0 10px">BTS SIO option SISR</p>
-<div class="tags"><span class="tag">TCP/IP</span><span class="tag">DHCP</span><span class="tag">DNS</span><span class="tag">VPN</span></div>
+<div class="tags"><span class="tag" data-at="bts">TCP/IP</span><span class="tag" data-at="bts">DHCP</span><span class="tag" data-at="bts">DNS</span><span class="tag" data-at="bts">VPN</span></div>
 </div>
 <div class="skill">
 <div class="skill-head"><span>Support et GLPI</span></div>
 <p style="font-size:.85rem;opacity:.75;margin:4px 0 10px">Stages Chêne Vert (2026) et Avril (2024)</p>
-<div class="tags"><span class="tag">GLPI</span><span class="tag">Docker</span><span class="tag">Assistance utilisateurs</span><span class="tag">AnyDesk</span></div>
+<div class="tags"><span class="tag" data-at="chene">GLPI</span><span class="tag" data-at="chene">Docker</span><span class="tag" data-at="avril bellay">Assistance utilisateurs</span><span class="tag">AnyDesk</span></div>
 </div>
 <div class="skill">
 <div class="skill-head"><span>Administration</span></div>
 <p style="font-size:.85rem;opacity:.75;margin:4px 0 10px">Gestion des comptes et du parc</p>
-<div class="tags"><span class="tag">Active Directory</span><span class="tag">Microsoft 365</span><span class="tag">Gestion de parc</span></div>
+<div class="tags"><span class="tag">Active Directory</span><span class="tag">Microsoft 365</span><span class="tag" data-at="avril">Gestion de parc</span></div>
 </div>
 <div class="skill">
 <div class="skill-head"><span>Maintenance et sécurité</span></div>
 <p style="font-size:.85rem;opacity:.75;margin:4px 0 10px">Stages Avril, Vincent Bellay et Ornisec</p>
-<div class="tags"><span class="tag">Installation</span><span class="tag">Dépannage</span><span class="tag">Analyse de sécurité</span></div>
+<div class="tags"><span class="tag" data-at="bellay">Installation</span><span class="tag" data-at="avril bellay rim">Dépannage</span><span class="tag" data-at="orni">Analyse de sécurité</span></div>
 </div>
 </div>
+
+<link rel="stylesheet" href="skills.css">
+<script src="skills.js" defer></script>
 
 </section>
 
