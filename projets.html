@@ -1591,6 +1591,7 @@ a:focus-visible,button:focus-visible {outline:3px solid var(--purple);outline-of
 .callout-projects{margin-top:22px;padding:17px 20px;border-radius:18px;background:var(--cream-2);color:var(--muted);font-size:13px;line-height:1.65}.callout-projects strong{color:var(--orange)}
 </style>
 <link rel="stylesheet" href="experience.css">
+<link rel="stylesheet" href="theme.css">
 </head>
 
 <body>
@@ -1878,15 +1879,6 @@ document.querySelectorAll(".nav-links a").forEach(link => {
     });
 });
 
-/* DARK MODE */
-const themeBtn = document.getElementById("themeBtn");
-
-themeBtn.addEventListener("click", () => {
-    document.body.classList.toggle("dark");
-    themeBtn.textContent =
-        document.body.classList.contains("dark") ? "☾" : "☼";
-});
-
 /* SCROLL REVEAL */
 const observer = new IntersectionObserver(
     entries => {
@@ -1953,5 +1945,6 @@ document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
 
 <script src="experience.js" defer></script>
 <script src="cookies.js" defer></script>
+<script src="theme.js" defer></script>
 </body>
 </html>
