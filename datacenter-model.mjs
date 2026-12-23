@@ -100,8 +100,10 @@ export function makeDatacenter() {
  // NOC/operations zone left: partitions and operator desk
  b('wall',-4.15,.60,2.75,.10,1.16,5.18);b('frame',-4.15,1.22,2.75,.14,.08,5.22);
  b('wall',-5.63,.65,-.08,2.96,1.25,.12);b('edge',-5.63,1.28,-.08,2.98,.08,.15);
+ const nocStart=shapes.length;
  b('dark',-6.36,.41,2.7,.66,.72,3.9);b('wallInset',-6.33,.81,2.7,.86,.075,4.1);
  for(let j=0;j<3;j++){let z=1.38+j*1.30;b('frame',-6.56,1.14,z,.07,.45,.69);b('screen',-6.51,1.15,z,.023,.37,.60);b('silver',-6.48,.89,z,.14,.06,.12);b('dark',-6.05,.86,z,.23,.022,.39);for(let q=0;q<5;q++)b('blue',-6.495,1.02+q*.055,z-.14,.008,.012,.29-(q%3)*.05);cy('chair',-5.48,.48,z,.28,.10);b('chair',-5.28,.74,z,.09,.46,.50);cy('silver',-5.48,.24,z,.035,.34);for(let q of [-1,1]){b('dark',-5.48+.12*q,.075,z,.26,.045,.07);b('dark',-5.48,.075,z+.12*q,.07,.045,.26);}}
+ for(let i=nocStart;i<shapes.length;i++)shapes[i][8]='NOC';
  asset('NOC','Poste de supervision','Supervision',-6.1,2.7,[1.1,1.4,4.1],'Console de supervision, visualisation de la disponibilité et journal des événements.',.55);
  // fire protection and access control
  for(let z of [-2.4,4.7]){b('frame',-6.85,1.42,z,.16,.46,.28);b('amber',-6.75,1.52,z,.05,.14,.15);}
