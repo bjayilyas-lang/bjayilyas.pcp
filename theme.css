@@ -13,10 +13,6 @@ body:not(.dark) #portfolio-theme-toggle{background:#fff4df;color:#2e211d;border-
 /* Liquid Glass navigation — shared across every portfolio page */
 body nav,
 body .site-nav{
-    position:sticky;
-    top:12px;
-    z-index:1000;
-    isolation:isolate;
     background:rgba(255,250,240,.68)!important;
     -webkit-backdrop-filter:blur(22px) saturate(175%);
     backdrop-filter:blur(22px) saturate(175%);
@@ -51,5 +47,5 @@ body.dark .site-nav::after{
     body.dark nav,body.dark .site-nav{background:rgba(20,29,49,.96)!important}
 }
 @media(max-width:760px){
-    body nav,body .site-nav{top:8px;border-radius:26px}
+    body nav,body .site-nav{border-radius:26px}
 }
