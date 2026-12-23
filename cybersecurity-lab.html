@@ -162,4 +162,5 @@ function updateScore(){let score=10;Object.keys(controls).forEach(k=>{if(control
 document.querySelectorAll(".toggle").forEach(btn=>btn.addEventListener("click",()=>{const key=btn.dataset.control;controls[key]=!controls[key];if(controls[key]){if(key==="mfa")questAction("mfa");if(key==="least")questAction("least");if(key==="firewall")questAction("firewall");if(key==="backup")questAction("backup")}btn.setAttribute("aria-pressed",String(controls[key]));addEvent("HARDENING",btn.getAttribute("aria-label")+" : "+(controls[key]?"activé":"désactivé"));updateScore()}));updateScore();selectIncident("auth");
 })();
 </script><script src="experience.js" defer></script>
+<script src="cookies.js" defer></script>
 </body></html>
