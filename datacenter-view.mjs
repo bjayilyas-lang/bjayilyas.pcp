@@ -1,9 +1,10 @@
 import {makeDatacenter} from './datacenter-model.mjs';
 import {previewImage} from './datacenter-preview.mjs';
 import {makeSimulation} from './datacenter-simulation.mjs';
+import {mountNoc} from './datacenter-noc.mjs';
 const $=id=>document.getElementById(id);
 const model=makeDatacenter(),sim=makeSimulation(model.assets);
-let selected=null,selectedUnit=null,rendererReady=false,focusSelection=()=>{},markSelection=()=>{},updateVisuals=()=>{},returnToRoom=()=>{};
+let noc=null,selected=null,selectedUnit=null,rendererReady=false,focusSelection=()=>{},markSelection=()=>{},updateVisuals=()=>{},returnToRoom=()=>{};
 const assetMap=new Map(model.assets.map(a=>[a.id,a]));
 let readings=sim.values();
 $('rackCount').textContent=model.assets.filter(a=>a.units).length;$('assetCount').textContent=model.assets.length;
@@ -35,7 +36,7 @@ function refresh(){
  $('warnings').replaceChildren();if(!alerts.length)$('warnings').append(node('p','Aucune alerte active','muted'));
  for(const a of alerts){const e=node('div',a.message,'warning '+a.level);e.append(node('small',a.detail));if(a.asset){const action=node('button','Inspecter '+a.asset,'btn');action.type='button';action.onclick=()=>select(a.asset);e.append(action);}$('warnings').append(e)}
  $('events').replaceChildren();for(const e of sim.events){const el=node('div',undefined,'event');el.append(node('time',e.time),node('span',e.message));$('events').append(el)}
- selectionDetails();list();updateVisuals();
+ selectionDetails();list();updateVisuals();noc?.update();
 }
 function edit(key,value,unit=null){if(!selected)return;sim.edit(selected.id,key,value,unit);refresh();renderConfig();}
 function range(label,key,min,max,value,unit=null,suffix='%',parent=$('config')){
@@ -59,12 +60,13 @@ function renderConfig(){
   range('Vitesse de ventilation','fan',0,100,c.fan);
   if(a.id.startsWith('CRAC'))range('Consigne de température','setpoint',18,30,c.setpoint,null,' °C');
  }else if(a.id.startsWith('PDU'))range('Capacité disponible','capacity',0,65,c.capacity,null,' kW');
- if(a.id==='NOC')panel.append(node('p','Le poste supervise les alertes et le journal ci-dessous.','muted'));
+ if(a.id==='NOC'){panel.append(node('p','Ouvre le bureau de supervision pour administrer l’infrastructure.','muted'));const b=node('button','Ouvrir le PC de supervision','btn');b.type='button';b.onclick=()=>noc?.open();panel.append(b);}
 }
-function select(id,{focus=true}={}){
+function select(id,{focus=true,openConsole=true}={}){
  selected=assetMap.get(id)||null;selectedUnit=null;selectionDetails();renderConfig();list();markSelection(selected,selectedUnit);
  if(selected&&focus&&rendererReady){focusSelection(selected);const panel=$('inspector');if(!window.matchMedia?.('(max-width: 790px)').matches)panel.scrollIntoView({block:'nearest',behavior:'smooth'});}
  if(!selected)returnToRoom();
+ if(selected?.id==='NOC'&&openConsole)noc?.open();
 }
 $('search').addEventListener('input',list);$('filter').addEventListener('change',list);$('focus').onclick=()=>selected&&focusSelection(selected);
 $('applyScenario').onclick=()=>{sim.apply($('scenario').value);refresh();renderConfig();};
@@ -74,6 +76,8 @@ $('exportReport').onclick=()=>{
  const data={date:new Date().toISOString(),simulation:true,scenario:readings.scenario,indicateurs:{chargeIT_kW:readings.itPower,temperature_C:readings.roomTemp,capaciteElectrique_kW:readings.electricCapacity,capaciteFroid_kW:readings.coolingCapacity},equipements:model.assets.map(a=>({id:a.id,type:a.type,...sim.state[a.id],mesures:readings.readings[a.id]})),alertes:readings.alerts,journal:sim.events};
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const link=node('a');link.href=url;link.download='bilan-datacenter.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
 };
+noc=mountNoc({root:document,assets:model.assets,sim,onChange:scenario=>{if(scenario)$('scenario').value=scenario;refresh();renderConfig();},onInspect:id=>select(id,{openConsole:false}),onExport:()=>$('exportReport').click()});
+$('openNoc').onclick=()=>noc.open();
 refresh();
 const loading=$('loading'),canvas=$('sceneCanvas');
 let failed=false;
