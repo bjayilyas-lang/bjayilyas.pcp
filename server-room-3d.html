@@ -6,7 +6,7 @@
 <title>SERVER ROOM 3D — NETWORK ADMIN.</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css">
+
 <style>
 :root{--sr-bg:#0a1020;--sr-panel:#111b30;--sr-panel2:#17243b;--sr-line:rgba(177,197,230,.15);--sr-text:#edf3ff;--sr-muted:#9cabc5;--sr-orange:#ff704f;--sr-green:#56d6a0;--sr-blue:#72a9ff}
 *{box-sizing:border-box}body{margin:0;background:var(--sr-bg);color:var(--sr-text);font-family:'DM Sans',sans-serif}h1,h2,h3,.brand,.metric strong{font-family:'Space Grotesk',sans-serif}
@@ -66,40 +66,52 @@ body{background:#080e19}
 @media(max-width:560px){.sr-nav a{font-size:8px;padding:6px}.sr-nav{gap:4px}.viewport-toolbar{height:auto;min-height:55px;align-items:flex-start;flex-direction:column;padding:10px}.toolbar-actions{gap:5px}.tool{padding:7px;font-size:9px}.side{display:flex}.viewport-card{min-height:58vh}#scene{min-height:360px;height:48vh}.scene-hint{font-size:8px;max-width:90%}}
 
 
-/* NAV RAIL: isolate from global portfolio navigation styles */
-.sr-top,.sr-top *{box-sizing:border-box}
-.sr-top{width:78px;min-width:78px;max-width:78px;overflow:hidden}
-.sr-top .sr-nav{width:100%;margin:0;padding:0;list-style:none}
-.sr-top .sr-nav a{display:flex!important;flex:0 0 52px;width:52px!important;height:52px!important;min-height:52px!important;max-height:52px!important;overflow:hidden;flex-direction:column;gap:3px;line-height:1.1!important;white-space:normal;text-decoration:none!important;background:rgba(143,169,204,.07)!important;border:1px solid rgba(174,199,230,.1)!important;border-radius:11px!important;box-shadow:none!important;font-size:9px!important;color:#aab8cd!important;padding:7px 3px!important}
-.sr-top .sr-nav a::before,.sr-top .sr-nav a::after{content:none!important;display:none!important}
-.sr-top .sr-nav a:hover{background:rgba(91,168,255,.13)!important;border-color:rgba(91,168,255,.3)!important;color:#fff!important}
-.sr-top .brand{flex:0 0 52px;width:52px;height:52px;min-height:52px}
-.sr-top>.tool{flex:0 0 42px;min-height:42px}
+
+.sr-top a{text-decoration:none}
+.sr-top{overflow-y:auto}
+.sr-top .brand,.sr-top>.tool,.side-card{flex-shrink:0}
+.sr-nav a{background:#192639;border:1px solid #304058;font-size:10px;line-height:1.55}
+.scene-wrap{overflow:hidden}
+.viewport-toolbar{height:auto;min-height:54px;padding-block:10px;flex-wrap:wrap}
+@media(max-width:900px){
+ .sr-top{gap:8px;justify-content:space-between;padding:8px}
+ .sr-nav{width:auto;gap:5px}
+ .sr-top>.tool{display:none}
+ .sr-nav a{padding:5px;width:54px}
+ .workspace{grid-template-columns:minmax(0,1fr)}
+ .viewport-card{min-height:0}
+ .scene-wrap{flex:none;height:55vh;min-height:320px}
+ #scene{height:100%;min-height:0}
+ .side-card:first-child{grid-row:auto}
+}
 #loading{padding:24px;text-align:center;line-height:1.6}
 #loading .load-error{max-width:440px;padding:20px;border:1px solid rgba(255,112,79,.45);border-radius:12px;background:rgba(10,16,28,.94);color:#ffd9cf}
 #loading .load-error strong{display:block;margin-bottom:8px;color:#ff987e}
 
 </style>
-<script type="importmap">{"imports":{"three":"https://esm.sh/three@0.160.0","three/addons/":"https://esm.sh/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three-r160/three.module.min.js"}}</script>
 </head>
 <body><div class="sr-shell">
 <header class="sr-top" aria-label="Navigation principale"><a class="brand" href="index.html" aria-label="Retour au portfolio">NETWORK <span>ADMIN.</span></a><nav class="sr-nav"><a href="index.html" title="Portfolio">⌂<br>Home</a><a href="projets.html" title="Projets">▣<br>Projets</a><a href="cybersecurity-lab.html" title="Cyber Lab">◉<br>Cyber</a><a href="#deviceList" title="Équipements">▤<br>Assets</a></nav><a class="tool" href="index.html">← Retour au portfolio</a></header>
 <section class="sr-head"><div><div class="eyebrow">INFRASTRUCTURE EXPLORER · 3D ENVIRONMENT</div><h1>SERVER ROOM<span style="color:var(--sr-orange)">.</span></h1><p>Explore une salle informatique complète : baies de brassage, serveurs, stockage, cœur réseau, alimentation et refroidissement. Sélectionne un équipement pour comprendre son rôle et ses caractéristiques.</p></div><div class="live"><i></i>ENVIRONNEMENT DE DÉMONSTRATION</div></section>
-<section class="metrics"><div class="metric"><small>RACKS INSTALLÉS</small><strong>04</strong><em>Baies 42U</em></div><div class="metric"><small>ÉQUIPEMENTS 3D</small><strong>28</strong><em>Objets sélectionnables</em></div><div class="metric"><small>SEGMENTS RÉSEAU</small><strong>05</strong><em>LAN · DMZ · STORAGE</em></div><div class="metric"><small>ÉTAT SIMULÉ</small><strong style="color:var(--sr-green)">NOMINAL</strong><em>Simulation locale</em></div></section>
-<main class="workspace"><section class="viewport-card"><div class="viewport-toolbar"><div class="toolbar-title">◈ &nbsp; DATACENTER CONTROL / 3D FACILITY VIEW</div><div class="toolbar-actions"><button class="tool active" id="orbitBtn">⟳ Rotation</button><button class="tool" id="labelsBtn">Étiquettes</button><button class="tool" id="cablesBtn">Câblage</button><button class="tool" id="lightBtn">Éclairage</button><button class="tool" id="resetBtn">Réinitialiser la vue</button></div></div><div class="scene-wrap"><div id="loading">Initialisation de l'environnement 3D…</div><canvas id="scene"></canvas><div class="scene-hint">GLISSER : ORBITER · MOLETTE : ZOOM · CLIC : INSPECTER · CLIC DROIT : DÉPLACER</div></div></section>
+<section class="metrics"><div class="metric"><small>RACKS INSTALLÉS</small><strong>04</strong><em>Baies 42U</em></div><div class="metric"><small>ÉQUIPEMENTS 3D</small><strong>18</strong><em>Objets sélectionnables</em></div><div class="metric"><small>SEGMENTS RÉSEAU</small><strong>05</strong><em>LAN · DMZ · STORAGE</em></div><div class="metric"><small>ÉTAT SIMULÉ</small><strong style="color:var(--sr-green)">NOMINAL</strong><em>Simulation locale</em></div></section>
+<main class="workspace"><section class="viewport-card"><div class="viewport-toolbar"><div class="toolbar-title">◈ &nbsp; DATACENTER CONTROL / 3D FACILITY VIEW</div><div class="toolbar-actions"><button class="tool" id="orbitBtn">⟳ Rotation</button><button class="tool" id="labelsBtn">Étiquettes</button><button class="tool active" id="cablesBtn">Câblage</button><button class="tool active" id="lightBtn">Éclairage</button><button class="tool" id="resetBtn">Réinitialiser la vue</button></div></div><div class="scene-wrap"><div id="loading">Initialisation de l'environnement 3D…</div><canvas id="scene"></canvas><div class="scene-hint">GLISSER : ORBITER · MOLETTE : ZOOM · CLIC : INSPECTER · CLIC DROIT : DÉPLACER</div></div></section>
 <aside class="side"><section class="side-card"><div class="selected-type" id="itemType">VUE GÉNÉRALE</div><div class="selected-name" id="itemName">Salle serveur</div><div class="status" id="itemStatus">Tous les systèmes simulés sont nominaux</div><p class="side-muted" id="itemDesc">Clique sur un équipement dans la scène 3D ou dans l'inventaire pour afficher sa fonction, son rôle dans l'architecture et ses caractéristiques.</p><div class="specs" id="specs"><div class="spec"><small>Surface</small><b>~ 42 m²</b></div><div class="spec"><small>Architecture</small><b>4 baies · 42U</b></div><div class="spec"><small>Accès</small><b>Contrôlé</b></div><div class="spec"><small>Énergie</small><b>Ondulée</b></div></div></section>
 <section class="side-card"><h2>Inventaire des équipements</h2><div class="device-list" id="deviceList"></div></section>
 <section class="side-card"><h2>Code couleur réseau</h2><div class="legend"><span><i class="dot" style="background:#5aa7ff"></i>LAN / accès</span><span><i class="dot" style="background:#ff9b55"></i>DMZ / sécurité</span><span><i class="dot" style="background:#b18cff"></i>Stockage</span><span><i class="dot" style="background:#5ed6a0"></i>Management</span></div></section></aside></main>
-<section class="bottom-grid"><article class="info-panel"><h2>Architecture de la salle</h2><p>La salle est organisée en quatre baies distinctes afin de séparer les fonctions réseau, calcul, stockage et sécurité. Les liaisons colorées représentent les interconnexions logiques de démonstration.</p><div class="pill-row"><span class="pill">RACK A · NETWORK</span><span class="pill">RACK B · COMPUTE</span><span class="pill">RACK C · STORAGE</span><span class="pill">RACK D · SECURITY & POWER</span></div></article><article class="info-panel"><h2>Ce que tu peux explorer</h2><ul><li>Les switches d'accès et de cœur, routeur, pare-feu et panneau de brassage.</li><li>Les serveurs de virtualisation, services, supervision et sauvegarde.</li><li>La baie de stockage, les unités de distribution électrique et l'onduleur.</li><li>Le système de refroidissement, les chemins de câbles et l'organisation physique.</li></ul><p>Les équipements, mesures et états sont fictifs et pédagogiques : aucune infrastructure réelle n'est connectée.</p></article></section>
+<section class="bottom-grid"><article class="info-panel"><h2>Architecture de la salle</h2><p>La salle est organisée en quatre baies distinctes afin de séparer les fonctions réseau, calcul, stockage et sécurité. Les liaisons colorées représentent les interconnexions logiques de démonstration.</p><div class="pill-row"><span class="pill">RACK A · NETWORK</span><span class="pill">RACK B · COMPUTE</span><span class="pill">RACK C · STORAGE</span><span class="pill">RACK D · SECURITY & POWER</span></div></article><article class="info-panel"><h2>Ce que tu peux explorer</h2><ul><li>Les switches d’accès et de cœur, routeur, pare-feu et panneau de brassage.</li><li>Les serveurs de virtualisation, services, supervision et sauvegarde.</li><li>La baie de stockage, les unités de distribution électrique et l'onduleur.</li><li>Le système de refroidissement, les chemins de câbles et l'organisation physique.</li></ul><p>Les équipements, mesures et états sont fictifs et pédagogiques : aucune infrastructure réelle n'est connectée.</p></article></section>
 </div>
 <script type="module">
 const canvas=document.querySelector('#scene'),loading=document.querySelector('#loading');
 (async()=>{
 try{
-const THREE=await import('three');
-const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+let timeout;
+const [THREE,{OrbitControls}]=await Promise.race([
+  Promise.all([import('three'),import('./vendor/three-r160/OrbitControls.js')]),
+  new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error('Délai de chargement dépassé')),12000)})
+]).finally(()=>clearTimeout(timeout));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x101a2d);scene.fog=new THREE.Fog(0x101a2d,19,42);
-const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(13,10,17);
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(4,9,18);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const controls=new OrbitControls(camera,canvas);controls.target.set(0,2.4,0);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=5;controls.maxDistance=28;controls.maxPolarAngle=Math.PI*.48;
 scene.add(new THREE.HemisphereLight(0xb9d7ff,0x263047,2.0));const key=new THREE.DirectionalLight(0xffe1c3,3.2);key.position.set(5,12,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
@@ -109,7 +121,7 @@ const floor=new THREE.Mesh(new THREE.BoxGeometry(18,.3,14),floorMat);floor.posit
 const grid=new THREE.GridHelper(18,36,0x526986,0x33465f);grid.position.y=.012;scene.add(grid);
 const wallMat=new THREE.MeshStandardMaterial({color:0x18263b,roughness:.85,metalness:.08});
 function wall(w,h,d,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m}
-wall(18,7,.25,0,3.35,-7);wall(.25,7,14,-9,3.35,0);wall(.25,7,14,9,3.35,0);
+const rear=wall(18,7,.25,0,3.35,-7);const left=wall(.25,7,14,-9,3.35,0);const right=wall(.25,7,14,9,3.35,0);
 const ceiling=new THREE.Mesh(new THREE.BoxGeometry(18,.18,14),new THREE.MeshStandardMaterial({color:0x26364d,transparent:true,opacity:.13,roughness:1}));ceiling.position.y=7;scene.add(ceiling);
 const equipment=[],labels=[],cables=[];
 function material(color,metal=.35,rough=.45){return new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough})}
@@ -121,20 +133,20 @@ function addDevice({id,name,type,desc,role,ip,power,unit,color,x,y,z,w=1.6,h=.32
  const vent=new THREE.Mesh(new THREE.BoxGeometry(w*.3,h*.17,.025),material(0x080e17));vent.position.set(w*.25,-h*.16,d/2+.035);g.add(vent);
  g.traverse(o=>{if(o.isMesh){o.userData.deviceId=id;o.userData.pickable=true}});
  const data={id,name,type,desc,role,ip,power,unit,color,group,object:g};equipment.push(data);scene.add(g);
- const tag=labelSprite(name,color==0x5ed6a0?'#65e5b0':'#f3f6ff');tag.position.set(x,y+h/2+.36,z);scene.add(tag);labels.push(tag);return data}
+ const tag=labelSprite(name,color==0x5ed6a0?'#65e5b0':'#f3f6ff');tag.position.set(x,y+h/2+.36,z);tag.visible=false;scene.add(tag);labels.push(tag);return data}
 function rack(name,x,z,group){const g=new THREE.Group();g.position.set(x,0,z);const frame=material(0x39485d,.85,.3),dark=material(0x101a29,.4,.5);const width=2.15,depth=1.55,height=5.8;
  for(const xx of [-width/2,width/2])for(const zz of [-depth/2,depth/2]){const p=new THREE.Mesh(new THREE.BoxGeometry(.09,height,.09),frame);p.position.set(xx,height/2,zz);p.castShadow=true;g.add(p)}
  for(const yy of [0,height]){const p=new THREE.Mesh(new THREE.BoxGeometry(width,.09,depth),frame);p.position.y=yy;g.add(p)}
  const back=new THREE.Mesh(new THREE.BoxGeometry(width-.1,height-.15,.05),dark);back.position.set(0,height/2,-depth/2);g.add(back);
- const top=labelSprite(name,'#ffb19b');top.position.set(0,height+.5,0);top.scale.set(2.6,.65,1);scene.add(top);labels.push(top);scene.add(g);
+ const top=labelSprite(name,'#ffb19b');top.position.set(x,height+.5,z);top.scale.set(2.6,.65,1);scene.add(top);scene.add(g);
  const side=new THREE.Mesh(new THREE.BoxGeometry(.04,height-.2,depth-.2),material(0x506078,.7,.4));side.position.set(-width/2-.025,height/2,0);g.add(side);
  for(let u=0;u<=42;u++){const line=new THREE.Mesh(new THREE.BoxGeometry(width-.2,.012,.012),material(0x72829a,.3,.6));line.position.set(0,.12+u*.132,depth/2+.012);g.add(line)}
  return {x,z,group}}
 const racks=[rack('RACK A · NETWORK',-5,-2,'A'),rack('RACK B · COMPUTE',-1.7,-2,'B'),rack('RACK C · STORAGE',1.7,-2,'C'),rack('RACK D · SECURITY',5,-2,'D')];
 const specs=[
-['sw-core','Core switch L3','RÉSEAU','Commutateur de cœur : agrège les liaisons des switches d'accès et assure le routage inter-VLAN.','Agrégation LAN / routage','10.10.0.1','180 W','2U',0x5aa7ff,-5,5.05,-1.2,1.8,.42,1.2,'A'],
-['sw-access','Switch d’accès PoE','RÉSEAU','Switch d'accès alimentant les équipements PoE et reliant les postes au cœur réseau.','Accès utilisateurs / PoE','10.10.10.2','320 W','2U',0x5aa7ff,-5,4.35,-1.2,1.8,.42,1.2,'A'],
-['router','Routeur WAN','RÉSEAU','Routeur de sortie : interconnexion du réseau local avec le WAN et gestion des routes.','Passerelle WAN','10.10.0.254','95 W','1U',0x5aa7ff,-5,3.65,-1.2,1.8,.3,1.2,'A'],
+['sw-core','Core switch L3','RÉSEAU','Commutateur de cœur : agrège les liaisons des switches d’accès et assure le routage inter-VLAN.','Agrégation LAN / routage','10.10.0.1','180 W','2U',0x5aa7ff,-5,5.05,-1.2,1.8,.42,1.2,'A'],
+['sw-access','Switch d’accès PoE','RÉSEAU','Switch d’accès alimentant les équipements PoE et reliant les postes au cœur réseau.','Accès utilisateurs / PoE','10.10.10.2','320 W','2U',0x5aa7ff,-5,4.35,-1.2,1.8,.42,1.2,'A'],
+['router','Routeur WAN','RÉSEAU','Routeur de sortie : interconnexion du réseau local avec le WAN et gestion des routes.','Passerelle WAN','10.10.0.252','95 W','1U',0x5aa7ff,-5,3.65,-1.2,1.8,.3,1.2,'A'],
 ['patch','Panneau de brassage','RÉSEAU','Panneau passif qui termine et organise les câbles cuivre provenant des prises et équipements.','Distribution cuivre','—','0 W','1U',0x5aa7ff,-5,2.95,-1.2,1.8,.3,1.2,'A'],
 ['patch2','Panneau fibre optique','RÉSEAU','Tiroir optique pour les liaisons fibre montantes et les interconnexions haut débit.','Fibre optique','—','0 W','1U',0x5aa7ff,-5,2.25,-1.2,1.8,.3,1.2,'A'],
 ['hyper1','Hyperviseur 01','SERVEUR','Hôte de virtualisation exécutant plusieurs machines virtuelles isolées.','Virtualisation','10.10.20.11','650 W','2U',0x63c7b1,-1.7,5.05,-1.2,1.8,.42,1.2,'B'],
@@ -152,14 +164,14 @@ const specs=[
 ['ups','Onduleur online','ÉNERGIE','Assure une alimentation secourue et stabilisée pendant les microcoupures et bascules.','Continuité électrique','—','3 kVA','3U',0x5ed6a0,5,2.75,-1.2,1.8,.5,1.2,'D']
 ];
 specs.forEach(a=>addDevice({id:a[0],name:a[1],type:a[2],desc:a[3],role:a[4],ip:a[5],power:a[6],unit:a[7],color:a[8],x:a[9],y:a[10],z:a[11],w:a[12],h:a[13],d:a[14],group:a[15]}));
-function addCooling(x,z,name){const g=new THREE.Group();g.position.set(x,0,z);const b=new THREE.Mesh(new THREE.BoxGeometry(1.05,3.1,1.05),material(0x53677e,.65,.38));b.position.y=1.55;g.add(b);const grille=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.09,24),material(0x101a29));grille.rotation.x=Math.PI/2;grille.position.set(0,2.1,.56);g.add(grille);for(let i=0;i<4;i++){const sl=new THREE.Mesh(new THREE.BoxGeometry(.75,.06,.025),material(0x92b5d7));sl.position.set(0,.55+i*.35,.54);g.add(sl)}scene.add(g);const tag=labelSprite(name);tag.position.set(x,3.4,z);scene.add(tag);labels.push(tag)}
+function addCooling(x,z,name){const g=new THREE.Group();g.position.set(x,0,z);const b=new THREE.Mesh(new THREE.BoxGeometry(1.05,3.1,1.05),material(0x53677e,.65,.38));b.position.y=1.55;g.add(b);const grille=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.09,24),material(0x101a29));grille.rotation.x=Math.PI/2;grille.position.set(0,2.1,.56);g.add(grille);for(let i=0;i<4;i++){const sl=new THREE.Mesh(new THREE.BoxGeometry(.75,.06,.025),material(0x92b5d7));sl.position.set(0,.55+i*.35,.54);g.add(sl)}scene.add(g);const tag=labelSprite(name);tag.position.set(x,3.4,z);scene.add(tag)}
 addCooling(-7,4,'CRAC · COOLING');addCooling(7,4,'CRAC · COOLING');
 function cable(points,color){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,32,.025,7,false),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.3,roughness:.4}));scene.add(mesh);cables.push(mesh)}
 cable([[-5,5.2,-.4],[-5,6.1,0],[-1.7,6.1,0],[-1.7,5.2,-.4]],0x5aa7ff);
 cable([[-5,4.2,-.4],[-5,6.3,1],[1.7,6.3,1],[1.7,5.2,-.4]],0xb18cff);
 cable([[-1.7,3.8,-.4],[-1.7,6.45,2],[5,6.45,2],[5,5.2,-.4]],0xff9b55);
 cable([[1.7,3.2,-.4],[1.7,6.55,2.6],[5,6.55,2.6],[5,3.8,-.4]],0x5ed6a0);
-const pickables=equipment.map(e=>e.object),ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let selected=null,labelsOn=true,cablesOn=true,orbitOn=true,bright=true;
+const pickables=equipment.map(e=>e.object),ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let selected=null,labelsOn=false,cablesOn=true,orbitOn=false,bright=true;
 const $=id=>document.getElementById(id);
 function choose(id){const e=equipment.find(x=>x.id===id);if(!e)return;selected=e;controls.target.copy(e.object.position);$('itemType').textContent=e.type+' · RACK '+e.group;$('itemName').textContent=e.name;$('itemStatus').textContent='Équipement de démonstration';$('itemDesc').textContent=e.desc+' Rôle : '+e.role+'.';$('specs').innerHTML=[['Adresse IP',e.ip],['Consommation',e.power],['Format',e.unit],['Zone','Rack '+e.group]].map(([k,v])=>'<div class="spec"><small>'+k+'</small><b>'+v+'</b></div>').join('');document.querySelectorAll('.device').forEach(b=>b.classList.toggle('active',b.dataset.id===id))}
 function createList(){ $('deviceList').innerHTML=equipment.map(e=>'<button class="device" data-id="'+e.id+'"><span>'+e.name+'</span><span>RACK '+e.group+'</span></button>').join('');$('deviceList').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{choose(b.dataset.id);camera.position.set(equipment.find(e=>e.id===b.dataset.id).object.position.x+5,7,equipment.find(e=>e.id===b.dataset.id).object.position.z+7)}))}
@@ -167,15 +179,25 @@ createList();
 canvas.addEventListener('pointerup',e=>{const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(pickables,true);if(hits.length){let o=hits[0].object;while(o&&!o.userData.deviceId)o=o.parent;if(o)choose(o.userData.deviceId)}});
 $('labelsBtn').onclick=()=>{labelsOn=!labelsOn;labels.forEach(l=>l.visible=labelsOn);$('labelsBtn').classList.toggle('active',labelsOn)};
 $('cablesBtn').onclick=()=>{cablesOn=!cablesOn;cables.forEach(c=>c.visible=cablesOn);$('cablesBtn').classList.toggle('active',cablesOn)};
-$('lightBtn').onclick=()=>{bright=!bright;key.intensity=bright?3.2:1.1;fill.intensity=bright?35:10;renderer.toneMappingExposure=bright?1.15:.72;$('lightBtn').classList.toggle('active',!bright)};
+$('lightBtn').onclick=()=>{bright=!bright;key.intensity=bright?3.2:1.1;fill.intensity=bright?35:10;renderer.toneMappingExposure=bright?1.15:.72;$('lightBtn').classList.toggle('active',bright)};
 $('orbitBtn').onclick=()=>{orbitOn=!orbitOn;controls.autoRotate=orbitOn;controls.autoRotateSpeed=.65;$('orbitBtn').classList.toggle('active',orbitOn)};
-$('resetBtn').onclick=()=>{camera.position.set(13,10,17);controls.target.set(0,2.4,0);controls.update();selected=null;$('itemType').textContent='VUE GÉNÉRALE';$('itemName').textContent='Salle serveur';$('itemStatus').textContent='Tous les systèmes simulés sont nominaux';$('itemDesc').textContent='Clique sur un équipement dans la scène 3D ou dans l’inventaire pour afficher sa fonction, son rôle dans l’architecture et ses caractéristiques.';$('specs').innerHTML='<div class="spec"><small>Surface</small><b>~ 42 m²</b></div><div class="spec"><small>Architecture</small><b>4 baies · 42U</b></div><div class="spec"><small>Accès</small><b>Contrôlé</b></div><div class="spec"><small>Énergie</small><b>Ondulée</b></div>';document.querySelectorAll('.device').forEach(b=>b.classList.remove('active'))};
-function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}window.addEventListener('resize',resize);resize();loading.classList.add('hidden');
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+$('resetBtn').onclick=()=>{camera.position.set(4,9,18);controls.target.set(0,2.4,0);controls.update();selected=null;$('itemType').textContent='VUE GÉNÉRALE';$('itemName').textContent='Salle serveur';$('itemStatus').textContent='Tous les systèmes simulés sont nominaux';$('itemDesc').textContent='Clique sur un équipement dans la scène 3D ou dans l’inventaire pour afficher sa fonction, son rôle dans l’architecture et ses caractéristiques.';$('specs').innerHTML='<div class="spec"><small>Surface</small><b>~ 42 m²</b></div><div class="spec"><small>Architecture</small><b>4 baies · 42U</b></div><div class="spec"><small>Accès</small><b>Contrôlé</b></div><div class="spec"><small>Énergie</small><b>Ondulée</b></div>';document.querySelectorAll('.device').forEach(b=>b.classList.remove('active'))};
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}window.addEventListener('resize',resize);resize();new ResizeObserver(resize).observe(canvas);
+function animate(){controls.update();
+ left.visible=camera.position.x>-9;
+ right.visible=camera.position.x<9;
+ rear.visible=camera.position.z>-7;
+ renderer.render(scene,camera);
+ requestAnimationFrame(animate)
+}
+animate();
+loading.classList.add('hidden');
 }catch(error){
 console.error('Server Room 3D initialization failed:',error);
 loading.classList.remove('hidden');
-loading.innerHTML='<div class="load-error"><strong>Impossible de charger la scène 3D</strong>Vérifie la connexion Internet puis actualise la page. Si le problème persiste, le navigateur ou le réseau bloque le chargement du moteur 3D.<br><small style="opacity:.7"></small></div>';
+loading.innerHTML='<div class="load-error"><strong>Scène 3D indisponible</strong>Vérifie que WebGL est activé dans ton navigateur.<br><small></small><br><br><button class="tool">Réessayer</button></div>';
+loading.querySelector('button').onclick=()=>location.reload();
+document.querySelectorAll('.toolbar-actions button').forEach(button=>button.disabled=true);
 const detail=loading.querySelector('small');if(detail)detail.textContent=String(error?.message||error);
 }
 })();
